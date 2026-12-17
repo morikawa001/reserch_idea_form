@@ -1130,6 +1130,7 @@
     }
 
     function saveForm5Draft(){
+      if (!ResearchAuth.isLoggedIn()) return;
       if (isClearingForm5) return;
       try{
         localStorage.setItem('form5DraftData', JSON.stringify(collectForm5Data()));
@@ -1139,6 +1140,7 @@
     }
 
     function clearForm5All(){
+      if (!ResearchAuth.isLoggedIn()) return;
       const ok = confirm('様式5に入力した内容をすべてクリアします。よろしいですか？');
       if(!ok) return;
 

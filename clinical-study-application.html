@@ -908,6 +908,7 @@
     }
 
     function saveForm8Draft(){
+      if (!ResearchAuth.isLoggedIn()) return;
       if(isClearingForm8) return;
       try{
         localStorage.setItem(FORM8_STORAGE_KEY, JSON.stringify(collectForm8Data()));
@@ -917,6 +918,7 @@
     }
 
     function clearForm8All(){
+      if (!ResearchAuth.isLoggedIn()) return;
       const ok = confirm('様式8に入力した内容をすべてクリアします。よろしいですか？');
       if(!ok) return;
 

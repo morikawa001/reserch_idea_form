@@ -602,6 +602,38 @@ const ScatNav = (() => {
     persist(announce ? '審査日程と実施手続きを保存しました。' : '');
   }
 
+  function clearStageInputs() {
+    const stage = viewedStage;
+    const title = stageTitle(stage);
+    const scope = '進捗・日程・相談記録（編集中の内容を含む）';
+    const ethics = stage === 3 ? '、審査・実施手続きの記録' : '';
+    const estimates = BACKPLAN[stage] ? '\nこのステップから逆算した仮の目標日もクリアします。完了済みや実績日があるステップの予定は保持します。' : '';
+    if (!confirm('「' + title + '」の' + scope + ethics + 'をクリアしますか？' + estimates)) return;
+
+    state.stages[stage - 1] = cleanStage({}, stage);
+    if (stage === 3) state.ethics = cleanEthics({});
+    for (const record of state.stages) {
+      if (record.targetDateAnchor === stage && record.progress !== 'done' && !record.actualDate) {
+        record.targetDate = '';
+        delete record.targetDateAnchor;
+      }
+    }
+
+    const previousEntries = state.consultations;
+    state.consultations = previousEntries.filter(entry => entry.stage !== stage);
+    consultationDrafts.delete(stage);
+    for (const draft of consultationDrafts.values()) {
+      if (draft.editingConsultation === null) continue;
+      const index = state.consultations.indexOf(previousEntries[draft.editingConsultation]);
+      draft.editingConsultation = index === -1 ? null : index;
+    }
+    editingConsultation = null;
+    setFields(getForm('consultation'), {});
+    updateConsultationEditor();
+    showStage(stage);
+    persist('「' + title + '」の入力をクリアしました。');
+  }
+
   function requireText(input) {
     input.setCustomValidity(input.value.trim() ? '' : '内容を入力してください。');
     return input.reportValidity();
@@ -670,6 +702,7 @@ const ScatNav = (() => {
     });
     el('scat-back').addEventListener('click', () => showStage());
     el('scat-stage-home').addEventListener('click', () => showHome());
+    el('scat-clear-stage').addEventListener('click', clearStageInputs);
     el('scat-prev-stage').addEventListener('click', () => showStage(viewedStage - 1));
     el('scat-next-stage').addEventListener('click', () => showStage(viewedStage + 1));
     el('scat-stage-setup').addEventListener('click', () => {

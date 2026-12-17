@@ -97,12 +97,16 @@
         </form>
       </details>
 
+      <div class="scat-clear-all">
+        <button type="button" class="btn btn-clear" id="scat-clear-all" onclick="clearAllResearchInputs()">研究全体の入力をクリア</button>
+      </div>
     </div><!-- /scat-home -->
 
     <section class="scat-stage" id="scat-stage" aria-labelledby="scat-stage-title" hidden>
       <div class="scat-stage-toolbar">
         <button type="button" class="btn btn-secondary" id="scat-stage-home">← ステップ一覧</button>
         <button type="button" class="btn btn-secondary" id="scat-stage-setup">研究の基本設定</button>
+        <button type="button" class="btn btn-clear" id="scat-clear-stage">このステップの入力をクリア</button>
       </div>
       <div class="scat-stage-heading" id="scat-stage-heading">
         <div>
@@ -1015,7 +1019,7 @@
     <div class="btn-row">
       <button class="btn btn-secondary" onclick="ScatNav.showStage()">← 研究のステップに戻る</button>
       <button class="btn btn-primary" onclick="printAll()">🖨 全体をPDFで出力</button>
-      <button class="btn btn-danger" onclick="showEndScreen()">🔚 終了・リセット</button>
+      <button type="button" class="btn btn-clear" onclick="clearAllResearchInputs()">研究全体の入力をクリア</button>
     </div>
   </div>
 
@@ -1066,21 +1070,6 @@
     </section>
   </section>
 </main>
-
-<!-- ===== 終了画面 ===== -->
-<div class="end-screen" id="endScreen">
-  <div class="end-inner">
-    <div class="end-icon">✅</div>
-    <h2 class="end-title">お疲れさまでした</h2>
-    <p class="end-body">
-      入力内容はリセットされました。<br>
-      新しい研究の相談を始めるには<br>下のボタンを押してください。
-    </p>
-    <button type="button" class="btn-restart" onclick="restartFromEnd()">
-      🔬 新しい研究を登録する
-    </button>
-  </div>
-</div>
 
 <script src="scat.js"></script>
 <script src="app.js"></script>

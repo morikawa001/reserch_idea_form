@@ -27,25 +27,18 @@
         <p class="scat-login-date">利用日 <time id="dateText"></time></p>
         <p class="scat-login-error" id="errMsg" role="status"></p>
         <button type="submit" class="scat-login-submit">研究支援ナビを開く</button>
-        <p class="scat-login-note">氏名・所属が未入力でも利用できます。入力情報の認証は行いません。</p>
+        <p class="scat-login-note">氏名・所属の入力は任意で、認証は行いません。ログアウトすると研究記録と保存済みの下書きが消去されます。</p>
       </form>
     </div>
   </main>
 
+  <script src="login.js"></script>
   <script>
     (function () {
       'use strict';
-      var KEY = 'researchIdeaLogin';
-
-      function loadSaved() {
-        try {
-          var raw = localStorage.getItem(KEY);
-          return raw ? JSON.parse(raw) : null;
-        } catch (e) { return null; }
-      }
 
       // 前回の利用者情報をプリフィル
-      var saved = loadSaved();
+      var saved = ResearchAuth.getLogin();
       if (saved) {
         var userInput = document.getElementById('user');
         if (userInput && saved.user) userInput.value = saved.user;
@@ -69,13 +62,10 @@
         var err = document.getElementById('errMsg');
         if (err) err.textContent = '';
 
-        try {
-          localStorage.setItem(KEY, JSON.stringify({
-            user: user,
-            affiliation: affiliation,
-            loggedAt: new Date().toISOString()
-          }));
-        } catch (ex) { /* ストレージ不可でも遷移 */ }
+        if (!ResearchAuth.saveLogin({ user: user, affiliation: affiliation })) {
+          if (err) err.textContent = 'ブラウザの保存領域にアクセスできませんでした。';
+          return;
+        }
 
         window.location.href = 'index.html';
       });

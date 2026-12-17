@@ -4,6 +4,8 @@
 
   var KEY = 'researchIdeaLogin';
   var LOGIN_PAGE = 'login.html';
+  var RESEARCH_KEYS = ['researchIdeaFormData', 'form5DraftData', 'form8DraftData'];
+  var pageSession = null;
 
   // 保存済みログイン情報を返す（未ログインなら null）
   function getLogin() {
@@ -18,28 +20,59 @@
     }
   }
 
-  // ログイン情報を保存する
-  function saveLogin(obj) {
-    try {
-      var prev = getLogin() || {};
-      var data = {
-        user: (obj && obj.user) || prev.user || '',
-        affiliation: (obj && obj.affiliation) || prev.affiliation || '',
-        loggedAt: new Date().toISOString()
-      };
-      localStorage.setItem(KEY, JSON.stringify(data));
-    } catch (e) { /* ストレージ利用不可の場合は無視 */ }
+  function clearResearchData() {
+    RESEARCH_KEYS.forEach(function (key) { localStorage.removeItem(key); });
   }
 
-  // ログアウトして表紙へ戻る
+  // 新しくログインするときは、旧版で未ログインのまま残った研究データも消去する。
+  function saveLogin(obj) {
+    try {
+      var previous = getLogin();
+      if (!previous) clearResearchData();
+      var data = {
+        user: obj.user,
+        affiliation: obj.affiliation,
+        loggedAt: previous ? previous.loggedAt : new Date().toISOString()
+      };
+      localStorage.setItem(KEY, JSON.stringify(data));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isLoggedIn() {
+    var active = getLogin();
+    return Boolean(active && (!pageSession || active.loggedAt === pageSession));
+  }
+
+  function returnToLoginIfExpired() {
+    if (pageSession && !isLoggedIn()) window.location.replace(LOGIN_PAGE);
+  }
+
   function logout() {
-    try { localStorage.removeItem(KEY); } catch (e) {}
-    window.location.href = LOGIN_PAGE;
+    if (!isLoggedIn()) {
+      window.location.replace(LOGIN_PAGE);
+      return;
+    }
+    if (!window.confirm('ログアウトすると、研究記録と様式5・8の保存済み下書きがこのブラウザから消えます。必要な記録は先にCSVやPDFで保存してください。\nログアウトしますか？')) return;
+    try {
+      clearResearchData();
+      localStorage.removeItem(KEY);
+    } catch (e) {
+      window.alert('保存データを削除できなかったため、ログアウトを完了できませんでした。');
+      return;
+    }
+    window.location.replace(LOGIN_PAGE);
   }
 
   // 未ログイン時は login.html へ遷移する（loginページ自身では何もしない）
   function requireLogin() {
-    if (getLogin()) return true;
+    var login = getLogin();
+    if (login) {
+      pageSession = login.loggedAt;
+      return true;
+    }
     var current = (window.location.pathname || '').split('/').pop() || '';
     if (current !== LOGIN_PAGE) {
       window.location.replace(LOGIN_PAGE);
@@ -76,8 +109,13 @@
     logout: logout,
     requireLogin: requireLogin,
     renderUserChip: renderUserChip,
-    isLoggedIn: function () { return !!getLogin(); }
+    clearResearchData: clearResearchData,
+    isLoggedIn: isLoggedIn
   };
 
+  window.addEventListener('storage', function (event) {
+    if (event.key === KEY || event.key === null) returnToLoginIfExpired();
+  });
+  window.addEventListener('pageshow', returnToLoginIfExpired);
   renderUserChip();
 })();

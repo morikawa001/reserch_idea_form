@@ -152,6 +152,7 @@ function collectResearchIdeaData() {
 }
 
 function saveResearchIdeaData() {
+  if (!window.ResearchAuth.isLoggedIn()) return false;
   try {
     localStorage.setItem(IDEA_STORAGE_KEY, JSON.stringify(collectResearchIdeaData()));
     return true;
@@ -1220,61 +1221,26 @@ function printAll() {
   window.print();
 }
 
-// ── 終了画面 ──
-function showEndScreen() {
-  if (!confirm('この研究の入力内容、進捗、相談履歴をリセットして終了しますか？')) return;
-  resetAllInputs();
+function clearAllResearchInputs() {
+  if (!window.ResearchAuth.isLoggedIn()) return;
+  if (!confirm('研究の基本設定、全ステップの進捗・日程・相談記録、補助ツールの入力、様式5・様式8の保存済み下書きをクリアしますか？\n必要な記録は先にCSVやPDFで保存してください。')) return;
 
-  const endScreen = document.getElementById('endScreen');
-  if (endScreen) endScreen.classList.add('active');
-
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function restartFromEnd() {
-  const endScreen = document.getElementById('endScreen');
-  if (endScreen) endScreen.classList.remove('active');
-  ScatNav.showStage(null);
-}
-
-function resetAllInputs() {
   csvImportRequest++;
-  restoreResearchIdeaData({});
-  window._selectedKwEn = new Set();
-  window._selectedKwJa = new Set();
-  localStorage.removeItem(IDEA_STORAGE_KEY);
-
-  const fv = document.getElementById('flowchart-visual');
-  if (fv) fv.innerHTML = '';
-
-  const ba = document.getElementById('classification-badge-area');
-  if (ba) ba.innerHTML = '';
-
-  const desc = document.getElementById('classification-desc');
-  if (desc) {
-    desc.innerHTML = '';
-    desc.classList.add('hidden');
+  try {
+    window.ResearchAuth.clearResearchData();
+  } catch (error) {
+    console.error('研究データのクリアに失敗しました。', error);
+    ScatNav.showStatus('ブラウザの保存データをクリアできませんでした。', true);
+    return;
   }
 
-  ['c1-result', 'c2-result', 'c3-result', 'c4-result', 'c5-result'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.classList.add('hidden');
-  });
-
-  const noveltyKw = document.getElementById('novelty-keywords-area');
-  if (noveltyKw) noveltyKw.innerHTML = '';
-
-  const noveltyAs = document.getElementById('novelty-assessment');
-  if (noveltyAs) noveltyAs.innerHTML = '';
-
-  const dbList = document.getElementById('db-list-area');
-  if (dbList) dbList.innerHTML = '';
-
-  const docs = document.getElementById('documents-list-area');
-  if (docs) docs.innerHTML = '';
-
+  restoreResearchIdeaData({});
+  sapGoTo(1);
+  renderNovelty();
+  renderDocuments();
   updateNoveltyProgress();
-  renderDbList();
+  ScatNav.showStage(null);
+  ScatNav.showStatus('研究全体の入力をクリアしました。');
 }
 
 // ── Init ──

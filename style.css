@@ -578,37 +578,6 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
   opacity: 0.75;
 }
 
-/* ── 終了画面 ── */
-.end-screen {
-  display: none;
-  position: fixed; inset: 0;
-  background: rgba(255, 255, 255, 0.97);
-  z-index: 9999;
-  align-items: center;
-  justify-content: center;
-}
-.end-screen.active { display: flex; }
-.end-inner {
-  text-align: center;
-  padding: 40px 32px;
-  max-width: 400px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: var(--shadow-lg);
-}
-.end-icon { font-size: 3rem; margin-bottom: 16px; }
-.end-title { font-size: 1.4rem; font-weight: 700; color: var(--primary); margin-bottom: 12px; letter-spacing: 0.05em; }
-.end-body { font-size: 0.92rem; color: var(--text-sub); line-height: 1.8; margin-bottom: 24px; }
-.btn-restart {
-  background: var(--primary); color: #fff;
-  border: 1.5px solid var(--primary); border-radius: var(--radius);
-  padding: 13px 28px; font-size: 1rem;
-  font-weight: 600; font-family: inherit;
-  cursor: pointer; transition: background .2s;
-}
-.btn-restart:hover { background: var(--primary-dark); }
-
 /* ── キーワードタグ選択 ── */
 .kw-tag-list {
   display: flex;
@@ -1024,6 +993,9 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
   gap: 8px;
 }
 .scat-stage-toolbar { margin-bottom: 18px; }
+.scat-clear-all { display: flex; justify-content: flex-end; margin-top: 12px; }
+.btn-clear { background: #fff; border-color: var(--danger); color: var(--danger); }
+.btn-clear:hover { background: var(--danger-light); }
 .scat-stage-neighbors {
   margin-top: 18px;
   padding-top: 16px;
@@ -1134,7 +1106,7 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
   .scat-fields { grid-template-columns: minmax(0, 1fr); }
 }
 @media print {
-  .scat-back, .scat-csv, .scat-setup, .scat-navigation, .scat-stage button { display: none; }
+  .scat-back, .scat-csv, .scat-setup, .scat-navigation, .scat-stage button, .scat-clear-all { display: none; }
 }
 
 .scat-brushup-options { border: 0; margin: 18px 0 0; min-inline-size: 0; }
@@ -1225,7 +1197,7 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
 }
 @media print {
   .scat-report-active .scat-main { padding: 0; max-width: none; }
-  .scat-report-controls, .scat-report-active .end-screen { display: none !important; }
+  .scat-report-controls { display: none !important; }
   .scat-report {
     page: scat-report;
     margin: 0;
