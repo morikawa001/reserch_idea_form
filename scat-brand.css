@@ -1,15 +1,14 @@
 /* SCATのロゴと共通配色 */
 :root {
-  --brand-black: #080707;
   --brand-charcoal: #201918;
-  --brand-paper: #fffdfb;
-  --brand-background: #f5f1ee;
-  --brand-border: #ded3cd;
+  --brand-paper: #fff;
+  --brand-background: #fff;
+  --brand-border: #d9d2ce;
   --brand-ink: #271f1d;
-  --brand-muted: #685852;
+  --brand-muted: #5e514d;
   --brand-accent: #a83221;
   --brand-accent-dark: #872217;
-  --brand-accent-light: #fbeee7;
+  --brand-accent-light: #fff1e9;
   --brand-subtle: #f8e9d8;
   --brand-gold: #ffc552;
   --brand-orange: #fb8234;
@@ -36,8 +35,8 @@
   transform: translate(-50%, -45%);
 }
 .scat-masthead {
-  color: #fff9f6;
-  background: var(--brand-black);
+  color: var(--brand-charcoal);
+  background: var(--brand-background);
   border-bottom: 3px solid transparent;
   border-image: var(--brand-gradient) 1;
   font-family: var(--brand-font);
@@ -50,7 +49,7 @@
   letter-spacing: .025em;
   line-height: 1.35;
 }
-.scat-masthead :focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 3px; }
+.scat-masthead :focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
 
 /* ログイン */
 .scat-login {
@@ -61,7 +60,7 @@
   margin: 0;
   padding: 26px 16px;
   color: var(--brand-ink);
-  background: radial-gradient(ellipse at 14% 95%, #47281e, transparent 58%), var(--brand-charcoal);
+  background: var(--brand-background);
   font-family: var(--brand-font);
 }
 .scat-login *, .scat-login *::before { box-sizing: border-box; }
@@ -70,20 +69,23 @@
   grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
   width: min(100%, 940px);
   overflow: hidden;
+  border: 1px solid var(--brand-border);
   border-radius: 14px;
   background: var(--brand-paper);
-  box-shadow: 0 22px 75px #0007;
+  box-shadow: 0 10px 38px rgb(66 42 32 / 9%);
 }
 .scat-login-brand {
   position: relative;
   display: grid;
   place-items: center;
-  background: #050505;
+  padding: 25px;
+  background: #fffbf8;
 }
 .scat-login-brand img {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: 8px;
 }
 .scat-login-brand::after {
   position: absolute;
@@ -212,12 +214,13 @@
 @media (max-width: 640px) {
   .scat-login { align-items: start; padding: 14px 10px; }
   .scat-login-sheet { grid-template-columns: minmax(0, 1fr); }
-  .scat-login-brand { height: clamp(165px, 53vw, 220px); }
+  .scat-login-brand { height: clamp(164px, 48vw, 212px); padding: 0; }
   .scat-login-brand img {
     position: absolute;
     inset: 0;
-    width: min(100%, 430px);
-    height: 100%;
+    width: min(calc(100% - 24px), 430px);
+    height: calc(100% - 20px);
+    margin-block: auto;
     margin-inline: auto;
     object-fit: cover;
     object-position: 50% 43%;

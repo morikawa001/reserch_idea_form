@@ -164,10 +164,12 @@ const ScatNav = (() => {
     };
     consultationDrafts.clear();
     editingConsultation = null;
-    viewedStage = state.currentStage;
+    viewedStage = null;
     setFields(getForm('setup'), { ...state, theme: el('theme').value });
-    el('scat-setup').open = !state.currentStage || !el('theme').value || !state.question;
-    showStage(viewedStage, false);
+    setFields(getForm('consultation'), {});
+    updateConsultationEditor();
+    el('scat-setup').open = false;
+    showHome(false);
   }
 
   function hasWorkingData() {
@@ -211,7 +213,6 @@ const ScatNav = (() => {
     const list = el('scat-stage-list');
     for (const button of list.querySelectorAll('button')) {
       const stage = Number(button.dataset.stage);
-      button.setAttribute('aria-pressed', String(stage === viewedStage));
       if (stage === state.currentStage) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
 
@@ -318,9 +319,36 @@ const ScatNav = (() => {
     el('scat-tools').hidden = false;
   }
 
-  function showStage(stage = viewedStage, focus = true) {
+  function showHome(focus = true) {
+    el('scat-dashboard').hidden = false;
+    el('scat-tools').hidden = true;
+    el('scat-home').hidden = false;
+    el('scat-stage').hidden = true;
+    renderOverview();
+    renderStageList();
+    if (focus) {
+      const button = el('scat-stage-list').querySelector('[data-stage="' + viewedStage + '"]');
+      (button || el('scat-stage-list-title')).focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function updateNeighbors() {
+    const previous = el('scat-prev-stage');
+    const next = el('scat-next-stage');
+    previous.hidden = viewedStage <= 1;
+    next.hidden = viewedStage >= STAGES.length;
+    if (!previous.hidden) previous.textContent = '← ' + stageTitle(viewedStage - 1);
+    if (!next.hidden) next.textContent = stageTitle(viewedStage + 1) + ' →';
+  }
+
+  function showStage(stage = viewedStage) {
     const consultation = getForm('consultation');
     const nextStage = knownStage(stage);
+    if (!nextStage) {
+      showHome();
+      return;
+    }
     if (viewedStage && viewedStage !== nextStage) {
       const draft = readForm(consultation);
       if (Object.values(draft).some(Boolean)) {
@@ -329,7 +357,7 @@ const ScatNav = (() => {
         consultationDrafts.delete(viewedStage);
       }
     }
-    if (nextStage !== viewedStage || !focus) {
+    if (nextStage !== viewedStage) {
       const savedDraft = consultationDrafts.get(nextStage);
       editingConsultation = savedDraft?.editingConsultation ?? null;
       setFields(consultation, savedDraft?.draft || {});
@@ -339,11 +367,11 @@ const ScatNav = (() => {
 
     el('scat-dashboard').hidden = false;
     el('scat-tools').hidden = true;
-    el('scat-stage-empty').hidden = Boolean(viewedStage);
-    el('scat-stage').hidden = !viewedStage;
+    el('scat-home').hidden = true;
+    el('scat-stage').hidden = false;
     renderOverview();
     renderStageList();
-    if (!viewedStage) return;
+    updateNeighbors();
 
     const definition = STAGES[viewedStage - 1];
     el('scat-stage-title').textContent = definition.title;
@@ -362,7 +390,8 @@ const ScatNav = (() => {
     renderStageNotice();
     renderConsultations();
     renderTools(definition);
-    if (focus) el('scat-stage-title').focus();
+    el('scat-stage-title').focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   }
 
   function updateDateConfirmationOptions() {
@@ -397,7 +426,7 @@ const ScatNav = (() => {
     const setup = getForm('setup');
     const setupStage = field(setup, 'currentStage');
     const stageList = el('scat-stage-list');
-    STAGES.forEach(({title}, index) => {
+    STAGES.forEach(({title, advice}, index) => {
       const number = index + 1;
       setupStage.add(new Option(number + '　' + title, number));
       const item = document.createElement('li');
@@ -411,7 +440,14 @@ const ScatNav = (() => {
       const ordinal = document.createElement('span');
       ordinal.className = 'scat-step-number';
       ordinal.textContent = number;
-      button.append(ordinal, label, meta);
+      const arrow = document.createElement('span');
+      arrow.className = 'scat-step-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '→';
+      const hint = document.createElement('span');
+      hint.className = 'scat-step-advice';
+      hint.textContent = advice;
+      button.append(ordinal, arrow, label, hint, meta);
       item.appendChild(button);
       stageList.appendChild(item);
     });
@@ -433,11 +469,19 @@ const ScatNav = (() => {
     el('scat-set-current').addEventListener('click', () => {
       state.currentStage = viewedStage;
       setupStage.value = viewedStage;
-      if (!el('theme').value || !state.question) el('scat-setup').open = true;
       showStage(viewedStage);
       persist('現在のステップを更新しました。');
     });
     el('scat-back').addEventListener('click', () => showStage());
+    el('scat-stage-home').addEventListener('click', () => showHome());
+    el('scat-prev-stage').addEventListener('click', () => showStage(viewedStage - 1));
+    el('scat-next-stage').addEventListener('click', () => showStage(viewedStage + 1));
+    el('scat-stage-setup').addEventListener('click', () => {
+      if (!state.currentStage) setupStage.value = viewedStage;
+      showHome(false);
+      el('scat-setup').open = true;
+      field(setup, 'theme').focus();
+    });
 
     const stageForm = getForm('stage');
     stageForm.addEventListener('input', () => {
