@@ -877,6 +877,17 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
   font-size: .91rem;
   line-height: 1.5;
 }
+/* ステップ表の配色。カード・詳細・目標で同じIDを参照する */
+:root { --scat-consultation-bg: #ffe696; }
+[data-stage-color="1"] { --scat-step-bg: #28a745; }
+[data-stage-color="2"] { --scat-step-bg: #007bff; }
+[data-stage-color="3"] { --scat-step-bg: #6c757d; --scat-step-ink: #fff; }
+[data-stage-color="4"] { --scat-step-bg: #6f42c1; --scat-step-ink: #fff; }
+[data-stage-color="5"] { --scat-step-bg: #ffc107; }
+[data-stage-color="6"] { --scat-step-bg: #fd7e14; }
+[data-stage-color="7"] { --scat-step-bg: #dc3545; --scat-step-ink: #fff; }
+[data-stage-color="8"] { --scat-step-bg: #20c997; }
+
 .scat-navigation ol, .scat-consultations { list-style: none; }
 .scat-navigation ol {
   display: grid;
@@ -885,13 +896,11 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
 }
 .scat-step-button {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-content: start;
-  grid-template-rows: auto minmax(2.75em, auto) auto auto;
-  gap: 4px 8px;
+  grid-template-rows: 1fr auto;
   width: 100%;
   height: 100%;
-  padding: 13px;
+  min-width: 0;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
@@ -901,37 +910,35 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
   text-align: left;
   cursor: pointer;
 }
-.scat-step-button:hover, .scat-step-button:focus-visible {
-  border-color: var(--primary);
-  background: #fff8f3;
-}
+.scat-step-button:hover { box-shadow: 0 0 0 1px var(--text); }
 .scat-step-button[aria-current="step"] {
-  background: #fff8f3;
-  border-color: var(--primary);
+  border-color: var(--text);
+  box-shadow: 0 0 0 1px var(--text);
+}
+.scat-step-face, .scat-stage-heading, .scat-goal-option, .scat-goal-badge {
+  background: var(--scat-step-bg, var(--card));
+  color: var(--scat-step-ink, #101010);
+}
+.scat-step-face {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto minmax(2.7em, auto) auto;
+  align-content: start;
+  gap: 4px 8px;
+  padding: 10px 12px;
 }
 .scat-step-number {
   display: grid;
   place-items: center;
-  width: 29px;
-  height: 29px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid currentColor;
   border-radius: 5px;
-  background: var(--primary-light);
-  color: var(--brand-accent-dark);
-  font-size: .92rem;
+  font-size: .9rem;
   font-weight: 700;
 }
-.scat-step-button[aria-current="step"] .scat-step-number {
-  background: var(--primary);
-  color: #fff;
-}
-.scat-step-arrow {
-  justify-self: end;
-  align-self: center;
-  color: var(--brand-accent-dark);
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-.scat-step-label, .scat-step-advice, .scat-step-meta { grid-column: 1 / -1; }
+.scat-step-arrow { justify-self: end; align-self: center; font-size: 1.1rem; font-weight: 700; }
+.scat-step-label, .scat-step-meta { grid-column: 1 / -1; }
 .scat-step-label {
   align-self: center;
   font-size: 1.02rem;
@@ -939,9 +946,68 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
   line-height: 1.38;
   overflow-wrap: anywhere;
 }
-.scat-step-advice { color: var(--brand-accent-dark); font-size: .78rem; font-weight: 600; }
-.scat-step-meta { color: var(--text-sub); font-size: .76rem; }
+.scat-step-meta {
+  justify-self: start;
+  width: fit-content;
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: .75rem;
+  font-weight: 700;
+}
 .scat-step-meta:empty { display: none; }
+.scat-step-consultation {
+  display: grid;
+  padding: 7px 12px;
+  background: var(--scat-consultation-bg);
+  color: #30240f;
+  font-size: .77rem;
+  line-height: 1.55;
+}
+.scat-step-advice { font-weight: 700; }
+.scat-goal-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+.scat-goal-field {
+  min-inline-size: 0;
+  margin: 14px 0;
+  border: 0;
+}
+.scat-goal-field legend {
+  color: var(--primary-dark);
+  font-size: .86rem;
+  font-weight: 700;
+}
+.scat-goal-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 7px;
+}
+.scat-goal-option {
+  display: inline-flex;
+  align-items: center;
+  min-height: 39px;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: .86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.scat-goal-option:not([data-stage-color]) { border-color: var(--border); }
+.scat-goal-option:has(input:checked) { outline: 2px solid var(--text); outline-offset: 1px; }
+.scat-goal-option input { accent-color: #30251f; }
+.scat-hint {
+  color: var(--text-sub);
+  font-size: .78rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
 
 .scat-stage {
   padding: 20px 22px;
@@ -964,13 +1030,20 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
 #scat-next-stage { margin-left: auto; }
 .scat-stage-heading {
   display: flex;
+  padding: 13px;
+  border-radius: var(--radius);
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px 14px;
   flex-wrap: wrap;
 }
-.scat-stage-heading h2 { color: var(--primary-dark); font-size: 1.35rem; }
-.scat-stage-meta { color: var(--secondary); font-size: .8rem; margin-bottom: 3px; }
+.scat-stage-heading h2 { font-size: 1.35rem; }
+.scat-stage-heading :focus-visible { outline-color: currentColor; }
+.scat-stage-heading .btn:focus-visible { outline-color: var(--primary); }
+.scat-stage-meta { font-size: .8rem; margin-bottom: 3px; }
+#scat-stage-status { margin-top: 5px; }
+.scat-stage-jumps { display: flex; flex-wrap: wrap; gap: 6px 15px; margin-top: 12px; font-size: .86rem; }
+.scat-stage-jumps a { color: var(--brand-accent-dark); text-underline-offset: 3px; }
 .scat-notice {
   margin-top: 12px;
   padding: 10px 12px;
@@ -1006,10 +1079,19 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
 #scat-plan-result { color: var(--primary); font-size: .9rem; padding-bottom: 5px; }
 .scat-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .scat-actions a { text-decoration: none; }
+.scat-consultation {
+  padding: 14px;
+  border: 1px solid #c6a64b;
+  border-radius: var(--radius);
+  background: var(--scat-consultation-bg);
+  color: #30240f;
+}
+.scat-consultation :is(h3, .scat-note, .scat-hint) { color: inherit; }
 .scat-consultations { display: grid; gap: 10px; margin-top: 13px; }
 .scat-consultations > li {
   padding: 12px;
-  background: var(--primary-light);
+  background: #fffdf3;
+  border: 1px solid #ddc679;
   border-radius: var(--radius);
 }
 .scat-consultations dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; }
@@ -1023,7 +1105,8 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
   .scat-masthead .scat-logo { --brand-logo-width: 92px; --brand-logo-height: 56px; }
   .scat-masthead .header-actions { margin-left: 0; width: 100%; }
   .scat-navigation ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .scat-step-button { padding: 10px; gap: 4px 6px; }
+  .scat-step-face { padding: 9px; gap: 4px 6px; }
+  .scat-step-consultation { padding: 6px 9px; }
   .scat-step-label { font-size: .92rem; }
   .scat-stage-neighbors .btn { width: 100%; }
   .scat-overview-heading, .scat-summary > div { padding-left: 12px; padding-right: 12px; }

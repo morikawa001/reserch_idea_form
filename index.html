@@ -32,13 +32,13 @@
     <div id="scat-home">
       <nav class="scat-navigation" aria-labelledby="scat-stage-list-title">
         <h2 id="scat-stage-list-title" tabindex="-1">研究のステップ</h2>
-        <p class="scat-navigation-note">いま取り組んでいる段階を選んでください。どのステップからでも始められます。</p>
+        <p class="scat-navigation-note">いま取り組んでいるステップを開き、進捗・日程や相談記録を入力できます。研究テーマなどは「研究の基本設定」で登録します。</p>
         <ol id="scat-stage-list"></ol>
       </nav>
       <section class="scat-overview" aria-label="現在の研究状況">
         <div class="scat-overview-heading">
           <h2 id="scat-overview-title">研究の現在地</h2>
-          <p id="scat-overview-goal">目標到達地点：未定</p>
+          <p>目標到達地点：<span id="scat-overview-goal" class="scat-goal-badge">未定</span></p>
         </div>
         <dl class="scat-summary" aria-live="polite">
           <div><dt>現在のステップ</dt><dd id="scat-summary-stage">未登録</dd></div>
@@ -70,25 +70,26 @@
       <details class="scat-setup" id="scat-setup">
         <summary>研究の基本設定</summary>
         <form id="scat-setup-form" aria-describedby="scat-setup-note">
-          <p id="scat-setup-note" class="scat-note">研究テーマ、現在のステップ、いま相談したいことから始められます。</p>
-          <label class="scat-field">研究テーマ（仮で可）
-            <input type="text" name="theme" required>
+          <p id="scat-setup-note" class="scat-note">必須の3項目を記入して「研究を保存」を押すと、選んだステップが開きます。</p>
+          <label class="scat-field">研究テーマ（必須・仮の題名で可）
+            <input type="text" name="theme" placeholder="例：外来での服薬支援の見直し" required>
           </label>
-          <div class="scat-fields">
-            <label class="scat-field">現在のステップ
-              <select name="currentStage" required><option value="">選択してください</option></select>
-            </label>
-            <label class="scat-field">目標到達地点
-              <select name="goal">
-                <option value="">未定</option>
-                <option value="6">学会発表</option>
-                <option value="7">論文化</option>
-                <option value="8">臨床実装</option>
-              </select>
-            </label>
-          </div>
-          <label class="scat-field">いま相談したいこと
-            <textarea name="question" required></textarea>
+          <label class="scat-field">現在取り組んでいるステップ（必須）
+            <select name="currentStage" required aria-describedby="scat-current-hint"><option value="">ステップを選ぶ</option></select>
+            <small id="scat-current-hint" class="scat-hint">初回は、いま開いているステップが候補になります。ここで変更できます。</small>
+          </label>
+          <fieldset class="scat-goal-field" aria-describedby="scat-goal-hint">
+            <legend>目標到達地点（任意・1つ選択）</legend>
+            <p id="scat-goal-hint" class="scat-hint">この研究で目指す地点を選びます。まだ決まっていなければ「未定」のまま保存できます。</p>
+            <div class="scat-goal-options">
+              <label class="scat-goal-option"><input type="radio" name="goal" value="" checked> <span>未定</span></label>
+              <label class="scat-goal-option" data-stage-color="6"><input type="radio" name="goal" value="6"> <span>学会発表</span></label>
+              <label class="scat-goal-option" data-stage-color="7"><input type="radio" name="goal" value="7"> <span>論文化</span></label>
+              <label class="scat-goal-option" data-stage-color="8"><input type="radio" name="goal" value="8"> <span>臨床実装</span></label>
+            </div>
+          </fieldset>
+          <label class="scat-field">いま相談したいこと（必須）
+            <textarea name="question" placeholder="例：誰を対象に、何を評価したらよいか相談したい" required></textarea>
           </label>
           <button type="submit" class="btn btn-primary">研究を保存</button>
         </form>
@@ -101,14 +102,20 @@
         <button type="button" class="btn btn-secondary" id="scat-stage-home">← ステップ一覧</button>
         <button type="button" class="btn btn-secondary" id="scat-stage-setup">研究の基本設定</button>
       </div>
-      <div class="scat-stage-heading">
+      <div class="scat-stage-heading" id="scat-stage-heading">
         <div>
           <p class="scat-stage-meta" id="scat-stage-meta"></p>
           <h2 id="scat-stage-title" tabindex="-1"></h2>
+          <p class="scat-step-meta" id="scat-stage-status"></p>
         </div>
         <button type="button" class="btn btn-secondary" id="scat-set-current">現在のステップにする</button>
       </div>
       <p class="scat-notice" id="scat-stage-notice" hidden></p>
+      <nav class="scat-stage-jumps" aria-label="このステップの入力欄">
+        <a href="#scat-stage-form">進捗と日程</a>
+        <a href="#scat-ethics-form" id="scat-ethics-jump" hidden>審査日程と実施手続き</a>
+        <a href="#scat-consultation">SCAT相談記録</a>
+      </nav>
 
       <section class="scat-stage-section" id="scat-tool-links" aria-labelledby="scat-tool-links-title" hidden>
         <h3 id="scat-tool-links-title">関連ツール</h3>
@@ -117,7 +124,7 @@
 
       <form class="scat-stage-section" id="scat-stage-form">
         <h3>進捗と日程</h3>
-        <p class="scat-note">目標日と実績日は未定のまま保存できます。</p>
+        <p class="scat-note">このステップの進み具合を選んでください。入力は随時保存されます。日付は分かるものだけ入力してください。</p>
         <div class="scat-fields scat-fields-three">
           <label class="scat-field">進捗
             <select name="progress">
@@ -128,8 +135,8 @@
               <option value="done">完了</option>
             </select>
           </label>
-          <label class="scat-field">目標日 <input type="date" name="targetDate"></label>
-          <label class="scat-field">実績日 <input type="date" name="actualDate"></label>
+          <label class="scat-field">目標日（予定） <input type="date" name="targetDate" aria-describedby="scat-target-hint"><small class="scat-hint" id="scat-target-hint">このステップを終えたい日</small></label>
+          <label class="scat-field">実績日（実際） <input type="date" name="actualDate" aria-describedby="scat-actual-hint"><small class="scat-hint" id="scat-actual-hint">このステップを実際に終えた日</small></label>
         </div>
         <details class="scat-plan">
           <summary>目標日から準備開始日を逆算</summary>
@@ -144,7 +151,7 @@
 
       <form class="scat-stage-section" id="scat-ethics-form" hidden>
         <h3>審査日程と実施手続き</h3>
-        <p class="scat-note">審査予定日・提出期限・審査区分は研究推進班へ確認してください。確認済みの情報はご自身で記録します。</p>
+        <p class="scat-note">審査予定日・提出期限・審査区分は研究推進班へ確認してください。日付を入力し、確認できた項目だけ「確認済み」にします。倫理審査の承認と院内での実施許可はそれぞれ記録します。</p>
         <div class="scat-fields">
           <label class="scat-field">審査予定日 <input type="date" name="meetingDate"></label>
           <label class="scat-field">審査予定日の確認
@@ -167,15 +174,17 @@
       </form>
 
 
-      <section class="scat-stage-section" aria-labelledby="scat-consultation-title">
-        <h3 id="scat-consultation-title">相談記録</h3>
+      <section class="scat-stage-section scat-consultation" id="scat-consultation" aria-labelledby="scat-consultation-title">
+        <h3 id="scat-consultation-title">SCAT相談／相談日</h3>
+        <p class="scat-note" id="scat-consultation-advice"></p>
+        <p class="scat-note">相談したことを簡単にまとめ、「相談記録を追加」を押してください。相談のたびに記録を追加できます。</p>
         <form id="scat-consultation-form">
           <div class="scat-fields">
-            <label class="scat-field">相談日 <input type="date" name="date"></label>
-            <label class="scat-field">次回確認日 <input type="date" name="followUp"></label>
+            <label class="scat-field">相談日（任意） <input type="date" name="date" aria-describedby="scat-consulted-hint"><small class="scat-hint" id="scat-consulted-hint">実際に相談した日</small></label>
+            <label class="scat-field">次回確認日（任意） <input type="date" name="followUp" aria-describedby="scat-followup-hint"><small class="scat-hint" id="scat-followup-hint">次の相談や確認を予定している日</small></label>
           </div>
-          <label class="scat-field">相談内容 <textarea name="content" required></textarea></label>
-          <label class="scat-field">次にやること <textarea name="action"></textarea></label>
+          <label class="scat-field">相談内容（必須） <textarea name="content" placeholder="例：研究対象と評価項目について相談した" required></textarea></label>
+          <label class="scat-field">次にやること（任意） <textarea name="action" placeholder="例：評価項目の候補を3つに絞る"></textarea></label>
           <div class="scat-actions">
             <button type="submit" class="btn btn-primary" id="scat-save-consultation">相談記録を追加</button>
             <button type="button" class="btn btn-secondary" id="scat-cancel-consultation" hidden>編集を取り消す</button>

@@ -146,7 +146,9 @@ const ScatNav = (() => {
     for (const input of form.elements) {
       if (input.name) {
         input.setCustomValidity('');
-        input.value = values[input.name] ?? '';
+        const value = values[input.name] ?? '';
+        if (input.type === 'radio') input.checked = input.value === String(value);
+        else input.value = value;
       }
     }
   }
@@ -203,25 +205,35 @@ const ScatNav = (() => {
   function renderOverview() {
     const latest = state.consultations.at(-1);
     el('scat-overview-title').textContent = el('theme').value.trim() || '研究の現在地';
-    el('scat-overview-goal').textContent = '目標到達地点：' + (stageTitle(state.goal) || '未定');
+    const goal = el('scat-overview-goal');
+    goal.textContent = stageTitle(state.goal) || '未定';
+    if (state.goal) goal.dataset.stageColor = state.goal;
+    else goal.removeAttribute('data-stage-color');
     el('scat-summary-stage').textContent = stageTitle(state.currentStage) || '未登録';
     el('scat-summary-action').textContent = latest?.action || '未登録';
     el('scat-summary-followup').textContent = latest?.followUp || '未定';
   }
 
+  function stageStatusLabels(stage) {
+    const meta = [];
+    if (stage === state.currentStage) meta.push('現在');
+    if (stage === state.goal) meta.push('目標到達地点');
+    if (state.goal && stage > state.goal) meta.push('参考');
+    const progress = state.stages[stage - 1].progress;
+    if (progress) meta.push(PROGRESS[progress]);
+    return meta;
+  }
+
   function renderStageList() {
+    const latestDates = new Map(state.consultations.map(entry => [entry.stage, entry.date]));
     const list = el('scat-stage-list');
     for (const button of list.querySelectorAll('button')) {
       const stage = Number(button.dataset.stage);
       if (stage === state.currentStage) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
 
-      const meta = [];
-      if (stage === state.currentStage) meta.push('現在のステップ');
-      if (stage === state.goal) meta.push('目標到達地点');
-      if (state.goal && stage > state.goal) meta.push('参考');
-      if (state.stages[stage - 1].progress) meta.push(PROGRESS[state.stages[stage - 1].progress]);
-      button.querySelector('.scat-step-meta').textContent = meta.join(' ／ ');
+      button.querySelector('.scat-step-meta').textContent = stageStatusLabels(stage).join(' ／ ');
+      button.querySelector('.scat-step-consultation-date').textContent = '相談日：' + (latestDates.get(stage) || '未定');
     }
   }
 
@@ -375,7 +387,10 @@ const ScatNav = (() => {
 
     const definition = STAGES[viewedStage - 1];
     el('scat-stage-title').textContent = definition.title;
-    el('scat-stage-meta').textContent = 'ステップ ' + viewedStage + ' ／ ' + definition.advice;
+    el('scat-stage-meta').textContent = 'ステップ ' + viewedStage;
+    el('scat-consultation-advice').textContent = 'このステップの相談案内：' + definition.advice;
+    el('scat-stage-heading').dataset.stageColor = viewedStage;
+    el('scat-stage-status').textContent = stageStatusLabels(viewedStage).join(' ／ ');
     el('scat-set-current').hidden = state.currentStage === viewedStage;
 
     const stageForm = getForm('stage');
@@ -385,6 +400,7 @@ const ScatNav = (() => {
 
     const ethics = getForm('ethics');
     ethics.hidden = viewedStage !== 3;
+    el('scat-ethics-jump').hidden = ethics.hidden;
     setFields(ethics, state.ethics);
     updateDateConfirmationOptions();
     renderStageNotice();
@@ -405,6 +421,7 @@ const ScatNav = (() => {
     if (!viewedStage || !form.checkValidity()) return;
     state.stages[viewedStage - 1] = cleanStage(readForm(form));
     renderStageList();
+    el('scat-stage-status').textContent = stageStatusLabels(viewedStage).join(' ／ ');
     persist(announce ? '進捗と日程を保存しました。' : '');
   }
 
@@ -446,8 +463,17 @@ const ScatNav = (() => {
       arrow.textContent = '→';
       const hint = document.createElement('span');
       hint.className = 'scat-step-advice';
-      hint.textContent = advice;
-      button.append(ordinal, arrow, label, hint, meta);
+      hint.textContent = 'SCAT相談：' + advice;
+      const face = document.createElement('span');
+      face.className = 'scat-step-face';
+      face.dataset.stageColor = number;
+      face.append(ordinal, arrow, label, meta);
+      const consultation = document.createElement('span');
+      consultation.className = 'scat-step-consultation';
+      const dateLabel = document.createElement('span');
+      dateLabel.className = 'scat-step-consultation-date';
+      consultation.append(hint, dateLabel);
+      button.append(face, consultation);
       item.appendChild(button);
       stageList.appendChild(item);
     });
