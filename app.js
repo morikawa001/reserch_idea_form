@@ -412,7 +412,7 @@ function bindAutoSave() {
     if (input.id === 'theme') ScatNav.syncTheme();
 
     const calcMatch = input.id.match(/^c([1-5])-/);
-    if (calcMatch || input.closest('#panel-1, #panel-4')) renderSAPDraft('');
+    if (calcMatch || input.closest('#scat-basic-info, #panel-4')) renderSAPDraft('');
     if (calcMatch) {
       clearCalcResult(Number(calcMatch[1]));
       sapUpdateSampleSizeSummary();

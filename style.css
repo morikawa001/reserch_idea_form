@@ -1212,3 +1212,24 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
   .scat-report-part { margin-top: 9pt; }
   .scat-report-consultation { border-left-color: var(--border); }
 }
+
+/* 各ステップから直接見られる研究情報 */
+.scat-basic-info {
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fffaf5;
+  scroll-margin-top: 10px;
+}
+.scat-basic-info h3 { font-size: 1.14rem; color: var(--primary-dark); }
+.scat-basic-info textarea { min-height: 58px; }
+.scat-basic-extra {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.scat-basic-extra summary { color: var(--brand-accent-dark); font-weight: 700; cursor: pointer; }
+.scat-basic-extra .scat-note { margin-top: 6px; }
+.scat-basic-actions { margin-top: 12px; }

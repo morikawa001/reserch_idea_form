@@ -105,7 +105,7 @@
     <section class="scat-stage" id="scat-stage" aria-labelledby="scat-stage-title" hidden>
       <div class="scat-stage-toolbar">
         <button type="button" class="btn btn-secondary" id="scat-stage-home">← ステップ一覧</button>
-        <button type="button" class="btn btn-secondary" id="scat-stage-setup">研究の基本設定</button>
+        <button type="button" class="btn btn-secondary" id="scat-stage-setup">現在地・目標の設定</button>
         <button type="button" class="btn btn-clear" id="scat-clear-stage">このステップの入力をクリア</button>
       </div>
       <div class="scat-stage-heading" id="scat-stage-heading">
@@ -118,10 +118,101 @@
       </div>
       <p class="scat-notice" id="scat-stage-notice" hidden></p>
       <nav class="scat-stage-jumps" aria-label="このステップの入力欄">
+        <a href="#scat-basic-info">研究の基本情報</a>
         <a href="#scat-stage-form">進捗と日程</a>
         <a href="#scat-ethics-form" id="scat-ethics-jump" hidden>審査日程と実施手続き</a>
         <a href="#scat-consultation">SCAT相談記録</a>
       </nav>
+
+      <section class="scat-stage-section scat-basic-info" id="scat-basic-info" aria-labelledby="scat-basic-info-title">
+        <h3 id="scat-basic-info-title" tabindex="-1">研究の基本情報</h3>
+        <p class="scat-note">全ステップ共通の入力欄です。分かる項目から入力すると自動で保存されます。</p>
+        <p class="scat-note">患者氏名・カルテ番号・個別の診療情報は入力しないでください。</p>
+        <label class="field-label" for="theme">研究テーマ</label>
+        <input type="text" id="theme" placeholder="例：がん患者の術後疼痛管理における看護介入の効果" />
+
+        <label class="field-label" for="background">研究の背景・動機</label>
+        <textarea id="background" placeholder="例：当科では術後疼痛コントロールが不十分な患者が多く、系統的な看護介入の必要性を感じている。"></textarea>
+
+        <label class="field-label" for="purpose">研究目的（PICO/PECO形式で記載すると有効）</label>
+        <textarea id="purpose" placeholder="例：P（対象）：術後患者　I（介入）：疼痛評価プロトコル実施　C（比較）：通常ケア　O（アウトカム）：疼痛スコア改善"></textarea>
+        <details class="scat-basic-extra">
+          <summary>研究デザイン・対象者・実施場所</summary>
+          <label class="field-label" for="design">想定する研究デザイン</label>
+          <select id="design">
+            <option value="">─ 選択してください ─</option>
+            <option value="横断研究">横断研究（Cross-sectional study）</option>
+            <option value="縦断研究・コホート研究">縦断研究・コホート研究</option>
+            <option value="ケースコントロール研究">ケースコントロール研究</option>
+            <option value="ランダム化比較試験（RCT）">ランダム化比較試験（RCT）</option>
+            <option value="準実験研究">準実験研究</option>
+            <option value="質的研究">質的研究（インタビュー・グラウンデッドセオリー等）</option>
+            <option value="混合研究法">混合研究法（Mixed Methods）</option>
+            <option value="文献レビュー・系統的レビュー">文献レビュー・系統的レビュー</option>
+            <option value="未定">未定</option>
+          </select>
+
+          <label class="field-label" for="disease">研究対象の疾患・領域</label>
+          <input type="text" id="disease" placeholder="例：消化器がん、乳がん、緩和ケア" />
+
+          <label class="field-label" for="subjects">研究対象者（患者・健常者・医療スタッフ等）</label>
+          <input type="text" id="subjects" placeholder="例：当院入院中の成人消化器がん術後患者" />
+
+          <label class="field-label" for="setting">研究対象施設・部署</label>
+          <input type="text" id="setting" placeholder="例：外科病棟・ICU" />
+        </details>
+
+        <details class="scat-basic-extra" id="scat-basic-criteria">
+          <summary>研究種別を確認するための項目</summary>
+          <p class="scat-note">介入の有無などを入力すると、研究種別の確認に反映されます。</p>
+          <label class="field-label">介入を行いますか？</label>
+          <div class="radio-group">
+            <label><input type="radio" name="intervention" value="yes"> はい（新たな処置・教育・指導・プログラム等を実施）</label>
+            <label><input type="radio" name="intervention" value="no"> いいえ（観察・調査・診療録閲覧のみ）</label>
+          </div>
+
+          <label class="field-label">未承認薬・未承認機器を使用しますか？</label>
+          <div class="radio-group">
+            <label><input type="radio" name="unapproved" value="yes"> はい（未承認・適応外使用あり）</label>
+            <label><input type="radio" name="unapproved" value="no"> いいえ（承認済みの薬剤・機器のみ）</label>
+            <label><input type="radio" name="unapproved" value="na"> 薬剤・機器を使用しない</label>
+          </div>
+
+          <label class="field-label">企業（製薬・医療機器）からの資金提供はありますか？</label>
+          <div class="radio-group">
+            <label><input type="radio" name="funding" value="yes"> はい</label>
+            <label><input type="radio" name="funding" value="no"> いいえ（自己資金・公的資金のみ）</label>
+          </div>
+
+          <label class="field-label">臨床研究法の対象（特定臨床研究）に該当する可能性がありますか？</label>
+          <div class="radio-group">
+            <label><input type="radio" name="clinicalTrial" value="yes"> はい（臨床研究法上の特定臨床研究に該当する）</label>
+            <label><input type="radio" name="clinicalTrial" value="no"> いいえ・不明</label>
+          </div>
+
+          <label class="field-label">侵襲の程度</label>
+          <div class="radio-group">
+            <label><input type="radio" name="invasiveness" value="none"> 侵襲なし（アンケート・診療録閲覧のみ）</label>
+            <label><input type="radio" name="invasiveness" value="minor"> 軽微な侵襲（採血・問診・検査等）</label>
+            <label><input type="radio" name="invasiveness" value="major"> 侵襲あり（処置・手術・投薬等）</label>
+          </div>
+
+          <label class="field-label">多施設共同研究ですか？</label>
+          <div class="radio-group">
+            <label><input type="radio" name="multicenter" value="yes"> はい（2施設以上）</label>
+            <label><input type="radio" name="multicenter" value="no"> いいえ（単施設）</label>
+          </div>
+
+          <label class="field-label">既存資料・診療情報のみを用いますか？（後ろ向き研究）</label>
+          <div class="radio-group">
+            <label><input type="radio" name="retrospective" value="yes"> はい（カルテ・データベースのみ）</label>
+            <label><input type="radio" name="retrospective" value="no"> いいえ（前向き収集あり）</label>
+          </div>
+          <div class="scat-actions scat-basic-actions">
+            <button type="button" class="btn btn-secondary" onclick="goToStep(2)">研究種別の候補を確認</button>
+          </div>
+        </details>
+      </section>
 
       <section class="scat-stage-section" id="scat-tool-links" aria-labelledby="scat-tool-links-title" hidden>
         <h3 id="scat-tool-links-title">関連ツール</h3>
@@ -218,99 +309,6 @@
 
   <div id="scat-tools" hidden>
     <button type="button" class="btn btn-secondary scat-back" id="scat-back">← 開いていたステップに戻る</button>
-  <!-- ===== STEP 1: 基本情報入力 ===== -->
-  <div class="tab-panel" id="panel-1">
-
-    <div class="card">
-      <h2>📝 研究の基本情報を入力</h2>
-      <div class="info-box">任意の補足情報です。患者氏名、カルテ番号、個別の診療情報は入力しないでください。</div>
-
-      <label class="field-label" for="theme">研究テーマ</label>
-      <input type="text" id="theme" placeholder="例：がん患者の術後疼痛管理における看護介入の効果" />
-
-      <label class="field-label">研究の背景・動機</label>
-      <textarea id="background" placeholder="例：当科では術後疼痛コントロールが不十分な患者が多く、系統的な看護介入の必要性を感じている。"></textarea>
-
-      <label class="field-label">研究目的（PICO/PECO形式で記載すると有効）</label>
-      <textarea id="purpose" placeholder="例：P（対象）：術後患者　I（介入）：疼痛評価プロトコル実施　C（比較）：通常ケア　O（アウトカム）：疼痛スコア改善"></textarea>
-
-      <label class="field-label">想定する研究デザイン</label>
-      <select id="design">
-        <option value="">─ 選択してください ─</option>
-        <option value="横断研究">横断研究（Cross-sectional study）</option>
-        <option value="縦断研究・コホート研究">縦断研究・コホート研究</option>
-        <option value="ケースコントロール研究">ケースコントロール研究</option>
-        <option value="ランダム化比較試験（RCT）">ランダム化比較試験（RCT）</option>
-        <option value="準実験研究">準実験研究</option>
-        <option value="質的研究">質的研究（インタビュー・グラウンデッドセオリー等）</option>
-        <option value="混合研究法">混合研究法（Mixed Methods）</option>
-        <option value="文献レビュー・系統的レビュー">文献レビュー・系統的レビュー</option>
-        <option value="未定">未定</option>
-      </select>
-
-      <label class="field-label">研究対象の疾患・領域</label>
-      <input type="text" id="disease" placeholder="例：消化器がん、乳がん、緩和ケア" />
-
-      <label class="field-label">研究対象者（患者・健常者・医療スタッフ等）</label>
-      <input type="text" id="subjects" placeholder="例：当院入院中の成人消化器がん術後患者" />
-
-      <label class="field-label">研究対象施設・部署</label>
-      <input type="text" id="setting" placeholder="例：外科病棟・ICU" />
-    </div>
-
-    <div class="card">
-      <h2>🔬 研究の特性（判定に使用）</h2>
-
-      <label class="field-label">介入を行いますか？</label>
-      <div class="radio-group">
-        <label><input type="radio" name="intervention" value="yes"> はい（新たな処置・教育・指導・プログラム等を実施）</label>
-        <label><input type="radio" name="intervention" value="no"> いいえ（観察・調査・診療録閲覧のみ）</label>
-      </div>
-
-      <label class="field-label">未承認薬・未承認機器を使用しますか？</label>
-      <div class="radio-group">
-        <label><input type="radio" name="unapproved" value="yes"> はい（未承認・適応外使用あり）</label>
-        <label><input type="radio" name="unapproved" value="no"> いいえ（承認済みの薬剤・機器のみ）</label>
-        <label><input type="radio" name="unapproved" value="na"> 薬剤・機器を使用しない</label>
-      </div>
-
-      <label class="field-label">企業（製薬・医療機器）からの資金提供はありますか？</label>
-      <div class="radio-group">
-        <label><input type="radio" name="funding" value="yes"> はい</label>
-        <label><input type="radio" name="funding" value="no"> いいえ（自己資金・公的資金のみ）</label>
-      </div>
-
-      <label class="field-label">臨床研究法の対象（特定臨床研究）に該当する可能性がありますか？</label>
-      <div class="radio-group">
-        <label><input type="radio" name="clinicalTrial" value="yes"> はい（臨床研究法上の特定臨床研究に該当する）</label>
-        <label><input type="radio" name="clinicalTrial" value="no"> いいえ・不明</label>
-      </div>
-
-      <label class="field-label">侵襲の程度</label>
-      <div class="radio-group">
-        <label><input type="radio" name="invasiveness" value="none"> 侵襲なし（アンケート・診療録閲覧のみ）</label>
-        <label><input type="radio" name="invasiveness" value="minor"> 軽微な侵襲（採血・問診・検査等）</label>
-        <label><input type="radio" name="invasiveness" value="major"> 侵襲あり（処置・手術・投薬等）</label>
-      </div>
-
-      <label class="field-label">多施設共同研究ですか？</label>
-      <div class="radio-group">
-        <label><input type="radio" name="multicenter" value="yes"> はい（2施設以上）</label>
-        <label><input type="radio" name="multicenter" value="no"> いいえ（単施設）</label>
-      </div>
-
-      <label class="field-label">既存資料・診療情報のみを用いますか？（後ろ向き研究）</label>
-      <div class="radio-group">
-        <label><input type="radio" name="retrospective" value="yes"> はい（カルテ・データベースのみ）</label>
-        <label><input type="radio" name="retrospective" value="no"> いいえ（前向き収集あり）</label>
-      </div>
-    </div>
-
-    <div class="btn-row">
-      <button class="btn btn-primary btn-lg" onclick="goToStep(2)">次へ：研究種別判定 →</button>
-    </div>
-  </div>
-
   <!-- ===== STEP 2: 研究種別判定 ===== -->
   <div class="tab-panel" id="panel-2">
     <div class="card">
@@ -324,7 +322,7 @@
     </div>
 
     <div class="btn-row">
-      <button class="btn btn-secondary" onclick="goToStep(1)">← 戻る</button>
+      <button type="button" class="btn btn-secondary" onclick="ScatNav.showBasicInfo()">← 研究の基本情報へ</button>
       <button class="btn btn-primary btn-lg" onclick="goToStep(3)">次へ：症例数計算 →</button>
     </div>
   </div>

@@ -3,21 +3,21 @@ const ScatNav = (() => {
   'use strict';
 
   const STAGES = [
-    { title: '臨床疑問からテーマ決定', advice: '特に歓迎', tools: [1, 5] },
-    { title: '研究計画書・様式5の作成', advice: '相談推奨', tools: [1, 2, 3, 4, 5, 6, 8], form5: true },
+    { title: '臨床疑問からテーマ決定', advice: '特に歓迎', tools: [5] },
+    { title: '研究計画書・様式5の作成', advice: '相談推奨', tools: [2, 3, 4, 5, 6, 8], form5: true },
     { title: '倫理審査', advice: '審査予定日を記録・相談推奨', tools: [2, 6] },
-    { title: 'データ収集', advice: '相談可', tools: [1, 4] },
+    { title: 'データ収集', advice: '相談可', tools: [4] },
     { title: 'データ解析', advice: '相談推奨', tools: [3, 4, 5, 8] },
     { title: '学会発表', advice: '予演歓迎', tools: [5, 8] },
     { title: '論文化', advice: '相談可', tools: [5, 8] },
-    { title: '臨床実装', advice: '次の研究へ', tools: [1, 5] }
+    { title: '臨床実装', advice: '次の研究へ', tools: [5] }
   ];
   const BACKPLAN = {
     3: { label: '倫理審査', days: { 1: 56, 2: 28 } },
     6: { label: '学会発表', days: { 1: 112, 2: 84, 3: 63, 4: 42, 5: 21 } }
   };
   const TOOL_LABELS = {
-    1: '研究の基本情報', 2: '研究種別の確認', 3: '症例数計算', 4: '統計解析計画',
+    2: '研究種別の確認', 3: '症例数計算', 4: '統計解析計画',
     5: '先行研究', 6: '必要書類', 8: 'ブラッシュアップ'
   };
   const PROGRESS = { todo: '未着手', doing: '対応中', waiting: '確認待ち', done: '完了' };
@@ -552,6 +552,13 @@ const ScatNav = (() => {
     window.scrollTo(0, 0);
   }
 
+  function showBasicInfo() {
+    showStage();
+    el('scat-basic-criteria').open = true;
+    el('scat-basic-info-title').focus();
+    el('scat-basic-info').scrollIntoView({ block: 'start' });
+  }
+
   function updateDateConfirmationOptions() {
     const form = getForm('ethics');
     for (const [dateName, statusName] of [['meetingDate', 'meetingStatus'], ['deadlineDate', 'deadlineStatus']]) {
@@ -749,5 +756,5 @@ const ScatNav = (() => {
     });
   }
 
-  return { init, restore, snapshot, reportData, fromCsv, csvColumns, showStage, showTools, showStatus, syncTheme, hasWorkingData };
+  return { init, restore, snapshot, reportData, fromCsv, csvColumns, showStage, showBasicInfo, showTools, showStatus, syncTheme, hasWorkingData };
 })();
