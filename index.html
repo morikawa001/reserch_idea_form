@@ -68,7 +68,7 @@
   <div class="tab-panel active" id="panel-1">
     <div class="card csv-import-card">
       <h2>📂 CSV読み込み</h2>
-      <div class="info-box">出力したCSVを読み込むと、入力内容を復元できます（氏名・所属を除く）。</div>
+      <div class="info-box">出力したCSVを読み込むと、現在の研究入力をCSVの内容に置き換えます。氏名・所属は現在の利用者情報を使用します。</div>
       <div id="csv-drop-area" class="csv-drop">
         <div class="csv-drop-inner">
           <div class="csv-drop-icon">📄</div>
@@ -80,7 +80,7 @@
         </div>
       </div>
       <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display:none;" />
-      <div id="csv-status"></div>
+      <div id="csv-status" role="status"></div>
     </div>
 
     <div class="card">
@@ -202,11 +202,11 @@
 
       <!-- Sub-tabs -->
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;border-bottom:2px solid var(--border);">
-        <button class="btn btn-secondary" id="ctab-1" onclick="switchCalcTab(1)" style="border-bottom:3px solid var(--primary);border-radius:6px 6px 0 0;padding:6px 14px;font-size:0.82rem;">対応なしt検定</button>
-        <button class="btn btn-secondary" id="ctab-2" onclick="switchCalcTab(2)" style="padding:6px 14px;font-size:0.82rem;">比率の比較</button>
-        <button class="btn btn-secondary" id="ctab-3" onclick="switchCalcTab(3)" style="padding:6px 14px;font-size:0.82rem;">対応ありt検定</button>
-        <button class="btn btn-secondary" id="ctab-4" onclick="switchCalcTab(4)" style="padding:6px 14px;font-size:0.82rem;">感度・特異度</button>
-        <button class="btn btn-secondary" id="ctab-5" onclick="switchCalcTab(5)" style="padding:6px 14px;font-size:0.82rem;">1標本t検定</button>
+        <button class="btn btn-secondary" id="ctab-1" onclick="selectCalcTab(1)" style="border-bottom:3px solid var(--primary);border-radius:6px 6px 0 0;padding:6px 14px;font-size:0.82rem;">対応なしt検定</button>
+        <button class="btn btn-secondary" id="ctab-2" onclick="selectCalcTab(2)" style="padding:6px 14px;font-size:0.82rem;">比率の比較</button>
+        <button class="btn btn-secondary" id="ctab-3" onclick="selectCalcTab(3)" style="padding:6px 14px;font-size:0.82rem;">対応ありt検定</button>
+        <button class="btn btn-secondary" id="ctab-4" onclick="selectCalcTab(4)" style="padding:6px 14px;font-size:0.82rem;">感度・特異度</button>
+        <button class="btn btn-secondary" id="ctab-5" onclick="selectCalcTab(5)" style="padding:6px 14px;font-size:0.82rem;">1標本t検定</button>
       </div>
 
       <!-- Calc1: 対応なしt検定 -->
@@ -329,7 +329,11 @@
             <input type="number" id="c4-alpha" value="0.05" step="0.01" min="0.001" max="0.5">
           </div>
           <div class="calc-field">
-            <label>期待する感度/特異度</label>
+            <label for="c4-metric">計算する指標</label>
+            <select id="c4-metric"><option value="sensitivity">感度</option><option value="specificity">特異度</option></select>
+          </div>
+          <div class="calc-field">
+            <label for="c4-p">期待する感度・特異度</label>
             <input type="number" id="c4-p" value="0.85" step="0.01" min="0.01" max="0.99">
           </div>
           <div class="calc-field">
@@ -478,7 +482,8 @@
         </div>
 
         <label class="field-label">副次評価項目（複数可）</label>
-        <div id="sap-secondary-list">
+        <div id="sap-secondary-list"></div>
+        <template id="sap-secondary-template">
           <div class="sap-endpoint-row" style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
             <input type="text" class="sap-secondary-ep" placeholder="例：副作用発生率、QOLスコア（SF-36）変化量" style="flex:1;" />
             <select class="sap-secondary-type" style="width:140px;">
@@ -489,8 +494,9 @@
               <option value="survival">生存時間</option>
               <option value="ordinal">順序変数</option>
             </select>
+            <button type="button" class="btn btn-secondary" onclick="sapRemoveSecondary(this)" style="padding:6px 10px;font-size:0.8rem;">削除</button>
           </div>
-        </div>
+        </template>
         <button class="btn btn-secondary" onclick="sapAddSecondary()" style="font-size:0.82rem;padding:6px 14px;margin-top:4px;">＋ 副次項目を追加</button>
 
         <div class="warn-box" style="margin-top:14px;">
@@ -722,27 +728,27 @@
         <div class="sap-question-box">
           <div class="sap-q-num">Step 7</div>
           <div class="sap-q-title">症例数計算と解析方法の整合性を確認する</div>
-          <div class="sap-q-hint">Step 3（症例数計算）で使用した検定と主要解析の手法が一致しているか確認します。</div>
+          <div class="sap-q-hint">Step 3で計算した方法のうち、最後に計算または選択した結果を表示します。主要解析の手法と一致しているか確認してください。</div>
         </div>
 
         <div id="sap-samplesize-link-area" class="success-box">
           <strong>📊 Step 3 で計算した症例数との整合確認</strong>
-          <div id="sap-samplesize-summary" style="margin-top:8px;font-size:0.85rem;"></div>
+          <div id="sap-samplesize-summary" style="margin-top:8px;font-size:0.85rem;white-space:pre-line;" aria-live="polite"></div>
         </div>
 
         <div class="warn-box" style="margin-top:12px;">
           <strong>✅ 整合性チェックリスト</strong>
           <div style="display:flex;flex-direction:column;gap:4px;margin-top:8px;">
             <label style="border:none;background:none;padding:0;font-size:0.85rem;display:flex;align-items:center;gap:8px;">
-              <input type="checkbox" style="accent-color:var(--secondary);width:16px;height:16px;"> 症例数計算に使用した検定と主要解析の手法が一致している</label>
+              <input id="sap-check-method" type="checkbox" style="accent-color:var(--secondary);width:16px;height:16px;"> 症例数計算に使用した検定と主要解析の手法が一致している</label>
             <label style="border:none;background:none;padding:0;font-size:0.85rem;display:flex;align-items:center;gap:8px;">
-              <input type="checkbox" style="accent-color:var(--secondary);width:16px;height:16px;"> 主要評価項目のデータ型と解析手法が整合している</label>
+              <input id="sap-check-datatype" type="checkbox" style="accent-color:var(--secondary);width:16px;height:16px;"> 主要評価項目のデータ型と解析手法が整合している</label>
             <label style="border:none;background:none;padding:0;font-size:0.85rem;display:flex;align-items:center;gap:8px;">
-              <input type="checkbox" style="accent-color:var(--secondary);width:16px;height:16px;"> 有意水準αが症例数計算と解析計画で一致している</label>
+              <input id="sap-check-alpha" type="checkbox" style="accent-color:var(--secondary);width:16px;height:16px;"> 有意水準αが症例数計算と解析計画で一致している</label>
             <label style="border:none;background:none;padding:0;font-size:0.85rem;display:flex;align-items:center;gap:8px;">
-              <input type="checkbox" style="accent-color:var(--secondary);width:16px;height:16px;"> ドロップアウト率を考慮した登録予定症例数を記載している</label>
+              <input id="sap-check-dropout" type="checkbox" style="accent-color:var(--secondary);width:16px;height:16px;"> ドロップアウト率を考慮した登録予定症例数を記載している</label>
             <label style="border:none;background:none;padding:0;font-size:0.85rem;display:flex;align-items:center;gap:8px;">
-              <input type="checkbox" style="accent-color:var(--secondary);width:16px;height:16px;"> 主要解析の解析対象集団（ITT/PP等）が明記されている</label>
+              <input id="sap-check-analysisset" type="checkbox" style="accent-color:var(--secondary);width:16px;height:16px;"> 主要解析の解析対象集団（ITT/PP等）が明記されている</label>
           </div>
         </div>
 

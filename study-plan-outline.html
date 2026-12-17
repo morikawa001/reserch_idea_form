@@ -941,17 +941,21 @@
       return lines.join('\n');
     }
 
+    const researchCategories = new Map([
+      ['企業治験', { category: 'cat_trial', guideline: 'gl_pmda', committee: '治験審査委員会（IRB）' }],
+      ['医師主導治験', { category: 'cat_trial', guideline: 'gl_pmda', committee: '治験審査委員会（IRB）' }],
+      ['特定臨床研究', { category: 'cat_specified', guideline: 'gl_clinical', committee: '認定臨床研究審査委員会（CRB）' }],
+      ['介入研究（非特定臨床研究）', { category: 'cat_non_specified', guideline: 'gl_life', committee: '倫理審査委員会（IRB）' }],
+      ['後ろ向き観察研究', { category: 'cat_obs', guideline: 'gl_life', committee: '倫理審査委員会（IRB）' }],
+      ['前向き観察研究', { category: 'cat_obs', guideline: 'gl_life', committee: '倫理審査委員会（IRB）' }]
+    ]);
+
     function buildReviewInfoFromResearchIdea(data){
       const lines = [];
       if (data.researchType) lines.push(`研究種別：${data.researchType}`);
 
-      if (data.clinicalTrial === 'yes' || (data.researchType || '').includes('特定臨床研究')) {
-        lines.push('想定委員会：認定臨床研究審査委員会（CRB）/ 関連IRB');
-      } else if ((data.researchType || '').includes('治験')) {
-        lines.push('想定委員会：治験審査委員会（IRB）');
-      } else if ((data.researchType || '').includes('観察研究') || (data.researchType || '').includes('介入研究')) {
-        lines.push('想定委員会：倫理審査委員会（IRB）');
-      }
+      const classification = researchCategories.get(data.researchType);
+      if (classification) lines.push('想定委員会：' + classification.committee);
 
       if (data.invasiveness === 'none') {
         lines.push('侵襲：なし');
@@ -967,7 +971,7 @@
       return lines.join('\n');
     }
 
-    function inferAndApplyFromResearchIdea(data){
+    function inferAndApplyFromResearchIdea(data, refreshClassification = false){
       if (!data) return;
 
       if (!getVal('theme') && data.theme) setVal('theme', data.theme);
@@ -1005,12 +1009,12 @@
         }
       }
 
-      if (data.researchType) {
-        if (data.researchType.includes('治験')) setChecked('cat_trial', true);
-        if (data.researchType.includes('特定臨床研究')) setChecked('cat_specified', true);
-        if (data.researchType.includes('介入研究') && !data.researchType.includes('特定臨床研究')) setChecked('cat_non_specified', true);
-        if (data.researchType.includes('観察研究')) setChecked('cat_obs', true);
+      const classification = researchCategories.get(data.researchType);
+      if (refreshClassification) {
+        ['cat_trial', 'cat_specified', 'cat_non_specified', 'cat_obs', 'gl_pmda', 'gl_clinical', 'gl_life', 'obs_retrospective', 'obs_prospective']
+          .forEach(id => setChecked(id, false));
       }
+      if (classification) setChecked(classification.category, true);
 
       if (data.unapproved === 'yes') setChecked('drug_unapproved', true);
       if (data.unapproved === 'no') setChecked('drug_approved', true);
@@ -1031,12 +1035,9 @@
       if (data.intervention === 'yes') setChecked('intervention_yes', true);
       if (data.intervention === 'no') setChecked('intervention_no', true);
 
-      if (data.retrospective === 'yes') {
-        setChecked('cat_obs', true);
-        setChecked('obs_retrospective', true);
-      }
-      if (data.retrospective === 'no') {
-        setChecked('obs_prospective', true);
+      if (classification?.category === 'cat_obs') {
+        setChecked('obs_retrospective', data.researchType === '後ろ向き観察研究');
+        setChecked('obs_prospective', data.researchType === '前向き観察研究');
       }
 
       if (data.multicenter === 'yes') {
@@ -1045,15 +1046,7 @@
         if (!getVal('orgType')) setVal('orgType', '単独施設による研究');
       }
 
-      if (!getVal('gl_other_text')) {
-        if (data.researchType && data.researchType.includes('治験')) {
-          setChecked('gl_pmda', true);
-        } else if (data.researchType && data.researchType.includes('特定臨床研究')) {
-          setChecked('gl_clinical', true);
-        } else {
-          setChecked('gl_life', true);
-        }
-      }
+      if (classification && !getVal('gl_other_text')) setChecked(classification.guideline, true);
     }
 
     function loadForm5SavedDraft(){
@@ -1267,10 +1260,14 @@
 
     function initForm(){
       const form5Draft = loadForm5SavedDraft();
-      if (form5Draft) applyValues(form5Draft);
-
       const researchIdeaData = loadSavedResearchIdeaData();
-      if (researchIdeaData) inferAndApplyFromResearchIdea(researchIdeaData);
+      const fromIdea = new URLSearchParams(window.location.search).get('from') === 'idea';
+      const sameStudy = form5Draft?.theme === (researchIdeaData?.theme || '');
+
+      if (form5Draft && (!fromIdea || sameStudy)) applyValues(form5Draft);
+      if (researchIdeaData && (fromIdea || !form5Draft)) {
+        inferAndApplyFromResearchIdea(researchIdeaData, fromIdea);
+      }
 
       updatePreview();
     }

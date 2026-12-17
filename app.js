@@ -37,134 +37,180 @@ function getRadio(name) {
   return el ? el.value : '';
 }
 
-// 表示中の症例数計算結果（hiddenでない最初のパネル）を返す
-function getActiveCalcResult() {
-  for (let i = 1; i <= 5; i++) {
-    const res = document.getElementById('c' + i + '-result');
-    if (res && !res.classList.contains('hidden')) return res;
-  }
-  return null;
-}
+const IDEA_FIELDS = [
+  { key: 'theme', csv: '研究テーマ', selector: '#theme' },
+  { key: 'background', csv: '研究の背景・動機', selector: '#background' },
+  { key: 'purpose', csv: '研究目的', selector: '#purpose' },
+  { key: 'design', csv: '研究デザイン', selector: '#design' },
+  { key: 'disease', csv: '研究対象の疾患・領域', selector: '#disease' },
+  { key: 'subjects', csv: '研究対象者', selector: '#subjects' },
+  { key: 'setting', csv: '研究対象施設・部署', selector: '#setting' },
+  { key: 'intervention', csv: '介入の有無', selector: 'input[name="intervention"]', type: 'radio' },
+  { key: 'unapproved', csv: '未承認薬・機器', selector: 'input[name="unapproved"]', type: 'radio' },
+  { key: 'funding', csv: '企業からの資金提供', selector: 'input[name="funding"]', type: 'radio' },
+  { key: 'clinicalTrial', csv: '臨床研究法の対象', selector: 'input[name="clinicalTrial"]', type: 'radio' },
+  { key: 'invasiveness', csv: '侵襲の程度', selector: 'input[name="invasiveness"]', type: 'radio' },
+  { key: 'multicenter', csv: '多施設共同研究', selector: 'input[name="multicenter"]', type: 'radio' },
+  { key: 'retrospective', csv: '後ろ向き研究', selector: 'input[name="retrospective"]', type: 'radio' },
+  { key: 'sapPrimaryEndpoint', csv: '主要評価項目', selector: '#sap-primary-endpoint' },
+  { key: 'sapDatatype', csv: 'データの型', selector: 'input[name="sap-datatype"]', type: 'radio' },
+  { key: 'sapTiming', csv: '測定タイミング', selector: '#sap-timing' },
+  { key: 'sapAnalysisSet', csv: '解析対象集団', selector: 'input[name="sap-analysisset"]', type: 'radio' },
+  { key: 'sapExclusionPlan', csv: '除外・中断の対処方針', selector: '#sap-exclusion-plan' },
+  { key: 'sapPrimaryMethod', csv: '主要解析手法', selector: '#sap-primary-method' },
+  { key: 'sapCovariate', csv: '共変量調整', selector: 'input[name="sap-covariate"]', type: 'radio' },
+  { key: 'sapCovariates', csv: '調整する共変量', selector: '#sap-covariates' },
+  { key: 'sapAlpha', csv: '有意水準', selector: '#sap-alpha' },
+  { key: 'sapSided', csv: '検定の方向性', selector: '#sap-sided' },
+  { key: 'sapSoftware', csv: '統計ソフト', selector: '#sap-software' },
+  { key: 'sapSensitivityOther', csv: '感度分析（その他）', selector: '#sap-sensitivity-other' },
+  { key: 'sapMissing', csv: '欠損値の対処法', selector: 'input[name="sap-missing"]', type: 'radio' },
+  { key: 'sapDropoutPlan', csv: '中止・脱落時の方針', selector: '#sap-dropout-plan' },
+  { key: 'sapDropoutRate', csv: '想定ドロップアウト率', selector: '#sap-dropout-rate' },
+  { key: 'sapCheckMethod', csv: 'SAP確認：症例数計算と解析手法の一致', selector: '#sap-check-method', type: 'checkbox' },
+  { key: 'sapCheckDatatype', csv: 'SAP確認：評価項目のデータ型と解析手法の整合', selector: '#sap-check-datatype', type: 'checkbox' },
+  { key: 'sapCheckAlpha', csv: 'SAP確認：症例数計算と解析計画の有意水準の一致', selector: '#sap-check-alpha', type: 'checkbox' },
+  { key: 'sapCheckDropout', csv: 'SAP確認：脱落を考慮した登録予定症例数の記載', selector: '#sap-check-dropout', type: 'checkbox' },
+  { key: 'sapCheckAnalysisset', csv: 'SAP確認：主要解析の解析対象集団の明記', selector: '#sap-check-analysisset', type: 'checkbox' },
+  { key: 'startDate', csv: '倫理委員会開催日', selector: '#start-date' },
+  { key: 'aiIncludeBasic', csv: 'ブラッシュアップ対象：基本情報', selector: '#ai-include-basic', type: 'checkbox' },
+  { key: 'aiIncludeDesign', csv: 'ブラッシュアップ対象：デザイン', selector: '#ai-include-design', type: 'checkbox' },
+  { key: 'aiIncludeSamplesize', csv: 'ブラッシュアップ対象：症例数', selector: '#ai-include-samplesize', type: 'checkbox' },
+  { key: 'aiIncludeSap', csv: 'ブラッシュアップ対象：SAP', selector: '#ai-include-sap', type: 'checkbox' },
+  { key: 'aiOutputType', csv: '出力形式', selector: 'input[name="ai-output-type"]', type: 'radio' },
+  { key: 'aiExtraInstruction', csv: '追加の指示', selector: '#ai-extra-instruction' },
+  { key: 'c1Test', csv: '対応なしt検定：検定の方向性', selector: '#c1-test' },
+  { key: 'c1Alpha', csv: '対応なしt検定：有意水準', selector: '#c1-alpha' },
+  { key: 'c1Power', csv: '対応なしt検定：検定力', selector: '#c1-power' },
+  { key: 'c1M1', csv: '対応なしt検定：対照群の平均', selector: '#c1-m1' },
+  { key: 'c1M2', csv: '対応なしt検定：介入群の平均', selector: '#c1-m2' },
+  { key: 'c1Sd', csv: '対応なしt検定：標準偏差', selector: '#c1-sd' },
+  { key: 'c1Ratio', csv: '対応なしt検定：群比率', selector: '#c1-ratio' },
+  { key: 'c2Test', csv: '比率の比較：検定の方向性', selector: '#c2-test' },
+  { key: 'c2Alpha', csv: '比率の比較：有意水準', selector: '#c2-alpha' },
+  { key: 'c2Power', csv: '比率の比較：検定力', selector: '#c2-power' },
+  { key: 'c2P1', csv: '比率の比較：対照群の反応率', selector: '#c2-p1' },
+  { key: 'c2P2', csv: '比率の比較：介入群の反応率', selector: '#c2-p2' },
+  { key: 'c2Ratio', csv: '比率の比較：群比率', selector: '#c2-ratio' },
+  { key: 'c3Test', csv: '対応ありt検定：検定の方向性', selector: '#c3-test' },
+  { key: 'c3Alpha', csv: '対応ありt検定：有意水準', selector: '#c3-alpha' },
+  { key: 'c3Power', csv: '対応ありt検定：検定力', selector: '#c3-power' },
+  { key: 'c3Diff', csv: '対応ありt検定：平均差', selector: '#c3-diff' },
+  { key: 'c3Sd', csv: '対応ありt検定：標準偏差', selector: '#c3-sd' },
+  { key: 'c4Metric', csv: '感度・特異度：指標', selector: '#c4-metric' },
+  { key: 'c4Alpha', csv: '感度・特異度：有意水準', selector: '#c4-alpha' },
+  { key: 'c4P', csv: '感度・特異度：期待する感度・特異度', selector: '#c4-p' },
+  { key: 'c4D', csv: '感度・特異度：許容誤差', selector: '#c4-d' },
+  { key: 'c4Prev', csv: '感度・特異度：有病率', selector: '#c4-prev' },
+  { key: 'c5Test', csv: '1標本t検定：検定の方向性', selector: '#c5-test' },
+  { key: 'c5Alpha', csv: '1標本t検定：有意水準', selector: '#c5-alpha' },
+  { key: 'c5Power', csv: '1標本t検定：検定力', selector: '#c5-power' },
+  { key: 'c5Mu0', csv: '1標本t検定：帰無仮説の平均', selector: '#c5-mu0' },
+  { key: 'c5Mu1', csv: '1標本t検定：対立仮説の平均', selector: '#c5-mu1' },
+  { key: 'c5Sd', csv: '1標本t検定：標準偏差', selector: '#c5-sd' }
+];
 
-// 表示中の症例数計算結果を「ラベル：値」形式のテキストとして返す
+const IDEA_STORAGE_KEY = 'researchIdeaFormData';
+const CALCULATOR_NAMES = [
+  '対応なしt検定', '比率の比較', '対応ありt検定', '感度・特異度', '1標本t検定'
+];
+const calcResults = new Map();
+let activeCalcTab = null;
+let initialIdeaFields;
+let csvImportRequest = 0;
+
 function calcResultSummary() {
-  const res = getActiveCalcResult();
-  if (!res) return '';
-  const lines = [];
-  res.querySelectorAll('.calc-num').forEach(item => {
-    const val = item.querySelector('.val')?.textContent || '';
-    const lbl = item.querySelector('.lbl')?.textContent || '';
-    if (val || lbl) lines.push(`${lbl}：${val}`);
-  });
-  return lines.join('\n');
+  const result = calcResults.get(activeCalcTab);
+  if (!result) return '';
+  return [result.name, ...result.items.map(item => item.lbl + '：' + item.val)].join('\n');
 }
 
-// ============================================================
-// ── Form5連携用データ保存 ──
-// ============================================================
+function collectIdeaFields() {
+  return Object.fromEntries(IDEA_FIELDS.map(({key, selector, type}) => {
+    const value = type === 'radio' ? document.querySelector(selector + ':checked')?.value
+      : type === 'checkbox' ? document.querySelector(selector).checked : document.querySelector(selector).value;
+    return [key, value ?? ''];
+  }));
+}
+
+function collectSecondaryEndpoints() {
+  return Array.from(document.querySelectorAll('.sap-endpoint-row')).flatMap(row => {
+    const name = row.querySelector('.sap-secondary-ep').value;
+    const type = row.querySelector('.sap-secondary-type').value;
+    return name || type ? [{ name, type }] : [];
+  });
+}
+
 function collectResearchIdeaData() {
-  const sampleSizeSummary = calcResultSummary();
-
-  const secondaryEndpoints = Array.from(document.querySelectorAll('.sap-secondary-ep')).map((el, i) => {
-    const type = el.parentElement?.querySelector('.sap-secondary-type')?.value || '';
-    return el.value ? { name: el.value, type } : null;
-  }).filter(Boolean);
-
-  const checkedSensitivity = Array.from(document.querySelectorAll('.sap-sensitivity-chk:checked')).map(el => el.value);
-
   return {
+    ...collectIdeaFields(),
     savedAt: new Date().toISOString(),
-    theme: getVal('theme'),
-    background: getVal('background'),
-    purpose: getVal('purpose'),
-    design: getVal('design'),
-    disease: getVal('disease'),
-    subjects: getVal('subjects'),
-    setting: getVal('setting'),
-
-    intervention: getRadio('intervention'),
-    unapproved: getRadio('unapproved'),
-    funding: getRadio('funding'),
-    clinicalTrial: getRadio('clinicalTrial'),
-    invasiveness: getRadio('invasiveness'),
-    multicenter: getRadio('multicenter'),
-    retrospective: getRadio('retrospective'),
     researchType: window._researchType || '',
-
-    c1Test: getVal('c1-test'),
-    c1Alpha: getVal('c1-alpha'),
-    c1Power: getVal('c1-power'),
-    c1M1: getVal('c1-m1'),
-    c1M2: getVal('c1-m2'),
-    c1Sd: getVal('c1-sd'),
-    c1Ratio: getVal('c1-ratio'),
-
-    c2Test: getVal('c2-test'),
-    c2Alpha: getVal('c2-alpha'),
-    c2Power: getVal('c2-power'),
-    c2P1: getVal('c2-p1'),
-    c2P2: getVal('c2-p2'),
-    c2Ratio: getVal('c2-ratio'),
-
-    c3Test: getVal('c3-test'),
-    c3Alpha: getVal('c3-alpha'),
-    c3Power: getVal('c3-power'),
-    c3Diff: getVal('c3-diff'),
-    c3Sd: getVal('c3-sd'),
-
-    c4Alpha: getVal('c4-alpha'),
-    c4P: getVal('c4-p'),
-    c4D: getVal('c4-d'),
-    c4Prev: getVal('c4-prev'),
-
-    c5Test: getVal('c5-test'),
-    c5Alpha: getVal('c5-alpha'),
-    c5Power: getVal('c5-power'),
-    c5Mu0: getVal('c5-mu0'),
-    c5Mu1: getVal('c5-mu1'),
-    c5Sd: getVal('c5-sd'),
-
-    sampleSizeSummary,
-
-    sapPrimaryEndpoint: getVal('sap-primary-endpoint'),
-    sapDatatype: getRadio('sap-datatype'),
-    sapTiming: getVal('sap-timing'),
-    sapSecondaryEndpoints: secondaryEndpoints,
-    sapAnalysisSet: getRadio('sap-analysisset'),
-    sapExclusionPlan: getVal('sap-exclusion-plan'),
-    sapPrimaryMethod: getVal('sap-primary-method'),
-    sapCovariate: getRadio('sap-covariate'),
-    sapCovariates: getVal('sap-covariates'),
-    sapAlpha: getVal('sap-alpha'),
-    sapSided: getVal('sap-sided'),
-    sapSoftware: getVal('sap-software'),
-    sapSensitivityChecks: checkedSensitivity,
-    sapSensitivityOther: getVal('sap-sensitivity-other'),
-    sapMissing: getRadio('sap-missing'),
-    sapExclusionPlan2: getVal('sap-exclusion-plan'),
-    sapDropoutPlan: getVal('sap-dropout-plan'),
-    sapDropoutRate: getVal('sap-dropout-rate'),
-    sapAdjustedN: document.getElementById('sap-adjusted-n')?.textContent || '',
-    sapDraft: window._sapDraft || '',
-
-    startDate: getVal('start-date'),
-
-    aiIncludeBasic: document.getElementById('ai-include-basic')?.checked || false,
-    aiIncludeDesign: document.getElementById('ai-include-design')?.checked || false,
-    aiIncludeSamplesize: document.getElementById('ai-include-samplesize')?.checked || false,
-    aiIncludeSap: document.getElementById('ai-include-sap')?.checked || false,
-    aiOutputType: getRadio('ai-output-type'),
-    aiExtraInstruction: getVal('ai-extra-instruction')
+    calculatedTabs: [...calcResults.keys()],
+    activeCalcTab,
+    sampleSizeSummary: calcResultSummary(),
+    sapSecondaryEndpoints: collectSecondaryEndpoints(),
+    sapSensitivityChecks: Array.from(document.querySelectorAll('.sap-sensitivity-chk:checked'), el => el.value),
+    sapAdjustedN: document.getElementById('sap-adjusted-n').textContent,
+    sapDraft: window._sapDraft || ''
   };
 }
 
 function saveResearchIdeaData() {
   try {
-    const data = collectResearchIdeaData();
-    localStorage.setItem('researchIdeaFormData', JSON.stringify(data));
+    localStorage.setItem(IDEA_STORAGE_KEY, JSON.stringify(collectResearchIdeaData()));
+    return true;
   } catch (e) {
     console.error('researchIdeaFormData save error:', e);
+    return false;
   }
+}
+
+function loadResearchIdeaData() {
+  try {
+    const data = JSON.parse(localStorage.getItem(IDEA_STORAGE_KEY));
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : null;
+  } catch (e) {
+    console.error('researchIdeaFormData load error:', e);
+    return null;
+  }
+}
+
+function restoreResearchIdeaData(data) {
+  IDEA_FIELDS.forEach(({key, selector, type}) => {
+    const value = data[key] ?? initialIdeaFields[key];
+    if (type === 'radio') {
+      document.querySelectorAll(selector).forEach(input => { input.checked = input.value === value; });
+    } else {
+      const input = document.querySelector(selector);
+      if (type === 'checkbox') input.checked = value === true;
+      else input.value = value;
+    }
+  });
+
+  const list = document.getElementById('sap-secondary-list');
+  list.replaceChildren();
+  const endpoints = Array.isArray(data.sapSecondaryEndpoints) ? data.sapSecondaryEndpoints : [];
+  endpoints.forEach(endpoint => {
+    if (endpoint && typeof endpoint.name === 'string') appendSecondaryEndpoint(endpoint.name, endpoint.type);
+  });
+  if (!list.children.length) appendSecondaryEndpoint();
+
+  const sensitivity = new Set(Array.isArray(data.sapSensitivityChecks) ? data.sapSensitivityChecks : []);
+  document.querySelectorAll('.sap-sensitivity-chk').forEach(input => { input.checked = sensitivity.has(input.value); });
+  renderSAPDraft(typeof data.sapDraft === 'string' ? data.sapDraft : '');
+
+  CALCULATOR_NAMES.forEach((_, index) => clearCalcResult(index + 1));
+  const tabs = new Set(Array.isArray(data.calculatedTabs) ? data.calculatedTabs : []);
+  calculators.forEach((calculate, index) => {
+    if (tabs.has(index + 1)) calculate(false);
+  });
+  activeCalcTab = calcResults.has(data.activeCalcTab) ? data.activeCalcTab : null;
+  switchCalcTab(activeCalcTab || 1);
+  runClassification();
+  generateSchedule();
+  sapUpdateDatatype(false);
+  sapUpdateSampleSizeSummary();
 }
 
 // ============================================================
@@ -172,66 +218,25 @@ function saveResearchIdeaData() {
 // ============================================================
 function collectCsvRows() {
   const data = collectResearchIdeaData();
-  const login = window.ResearchAuth && typeof window.ResearchAuth.getLogin === 'function'
-    ? (window.ResearchAuth.getLogin() || {})
-    : {};
-
-  const fmtBool = (v) => (v === true ? '有' : v === false ? '無' : v === '' ? '' : v);
-  const joinArr = (arr, sep) => (Array.isArray(arr) ? arr.map(String).join(sep || '；') : '');
-  const s = (str) => (str == null ? '' : String(str));
-
-  return {
-    '登録日時': s(data.savedAt),
-    '利用者（氏名）': s(login.user),
-    '所属': s(login.affiliation),
-    '研究テーマ': s(data.theme),
-    '研究の背景・動機': s(data.background),
-    '研究目的': s(data.purpose),
-    '研究デザイン': s(data.design),
-    '研究対象の疾患・領域': s(data.disease),
-    '研究対象者': s(data.subjects),
-    '研究対象施設・部署': s(data.setting),
-
-    '介入の有無': s(data.intervention),
-    '未承認薬・機器': s(data.unapproved),
-    '企業からの資金提供': s(data.funding),
-    '臨床研究法の対象': s(data.clinicalTrial),
-    '侵襲の程度': s(data.invasiveness),
-    '多施設共同研究': s(data.multicenter),
-    '後ろ向き研究': s(data.retrospective),
-    '研究種別（判定結果）': s(data.researchType),
-
-    '症例数計算サマリ': s(data.sampleSizeSummary).replace(/[\r\n]+/g, ' / '),
-
-    '主要評価項目': s(data.sapPrimaryEndpoint),
-    'データの型': s(data.sapDatatype),
-    '測定タイミング': s(data.sapTiming),
-    '副次評価項目': joinArr((data.sapSecondaryEndpoints || []).map(e => `${e.name}（${e.type}）`)),
-    '解析対象集団': s(data.sapAnalysisSet),
-    '除外・中断の対処方針': s(data.sapExclusionPlan),
-    '主要解析手法': s(data.sapPrimaryMethod),
-    '共変量調整': s(data.sapCovariate),
-    '調整する共変量': s(data.sapCovariates),
-    '有意水準': s(data.sapAlpha),
-    '検定の方向性': s(data.sapSided),
-    '統計ソフト': s(data.sapSoftware),
-    '感度分析': joinArr(data.sapSensitivityChecks),
-    '感度分析（その他）': s(data.sapSensitivityOther),
-    '欠損値の対処法': s(data.sapMissing),
-    '中止・脱落時の方針': s(data.sapDropoutPlan),
-    '想定ドロップアウト率': s(data.sapDropoutRate),
-    '補正後の必要症例数': s(data.sapAdjustedN),
-
-    '倫理委員会開催日': s(data.startDate),
-
-    'ブラッシュアップ対象：基本情報': fmtBool(data.aiIncludeBasic),
-    'ブラッシュアップ対象：デザイン': fmtBool(data.aiIncludeDesign),
-    'ブラッシュアップ対象：症例数': fmtBool(data.aiIncludeSamplesize),
-    'ブラッシュアップ対象：SAP': fmtBool(data.aiIncludeSap),
-    '出力形式': s(data.aiOutputType),
-    '追加の指示': s(data.aiExtraInstruction),
-    'SAPひな型全文': s(data.sapDraft).replace(/[\r\n]+/g, ' ')
+  const login = window.ResearchAuth?.getLogin() || {};
+  const row = {
+    '登録日時': data.savedAt,
+    '利用者（氏名）': login.user || '',
+    '所属': login.affiliation || ''
   };
+  IDEA_FIELDS.forEach(({key, csv, type}) => {
+    row[csv] = type === 'checkbox' ? (data[key] ? '有' : '無') : data[key];
+  });
+  return Object.assign(row, {
+    '研究種別（判定結果）': data.researchType,
+    '症例数計算サマリ': data.sampleSizeSummary,
+    '副次評価項目': JSON.stringify(data.sapSecondaryEndpoints),
+    '感度分析': data.sapSensitivityChecks.join('；'),
+    '補正後の必要症例数': data.sapAdjustedN,
+    'SAPひな型全文': data.sapDraft,
+    '計算済みタブ': data.calculatedTabs.join('；'),
+    'SAPに引き継ぐ計算タブ': data.activeCalcTab ?? ''
+  });
 }
 
 function csvEscape(value) {
@@ -267,9 +272,9 @@ function downloadCSV() {
 }
 
 function openForm5WithData(event) {
-  if (event) event.preventDefault();
-  saveResearchIdeaData();
-  window.open('https://morikawa001.github.io/reserch_idea_form/study-plan-outline.html', '_blank', 'noopener,noreferrer');
+  if (saveResearchIdeaData()) return;
+  event.preventDefault();
+  alert('研究アイデアを保存できないため、様式5に引き継げませんでした。');
 }
 
 // ============================================================
@@ -280,263 +285,148 @@ function openCsvPicker() {
   if (input) input.click();
 }
 
-// RFC4180に近いCSVパーサ（引用符・改行・BOM対応）
+// 引用符とセル内改行を含むCSVを読み込む
 function parseCsvText(text) {
   const rows = [];
   let row = [];
   let field = '';
   let inQuotes = false;
+  let quoteClosed = false;
 
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
-
     if (inQuotes) {
-      if (c === '"') {
-        if (text[i + 1] === '"') { field += '"'; i++; }
-        else inQuotes = false;
-      } else {
-        field += c;
+      if (c !== '"') field += c;
+      else if (text[i + 1] === '"') { field += '"'; i++; }
+      else { inQuotes = false; quoteClosed = true; }
+    } else if (c === ',' || c === '\r' || c === '\n') {
+      row.push(field);
+      field = '';
+      quoteClosed = false;
+      if (c !== ',') {
+        rows.push(row);
+        row = [];
+        if (c === '\r' && text[i + 1] === '\n') i++;
       }
+    } else if (quoteClosed || (c === '"' && field !== '')) {
+      throw new Error('引用符の形式が正しくありません。');
+    } else if (c === '"') {
+      inQuotes = true;
     } else {
-      if (c === '"') inQuotes = true;
-      else if (c === ',') { row.push(field); field = ''; }
-      else if (c === '\r') { /* LFと一緒に処理 */ }
-      else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
-      else field += c;
+      field += c;
     }
   }
-  if (field || row.length) { row.push(field); rows.push(row); }
-
-  // 空行除去とBOM除去
-  return rows
-    .filter(r => r.some(c => String(c).replace(/^\uFEFF/, '').trim() !== ''))
-    .map(r => r.map(c => String(c).replace(/^\uFEFF/, '')));
+  if (inQuotes) throw new Error('閉じられていない引用符があります。');
+  if (field || row.length || quoteClosed) rows.push([...row, field]);
+  return rows.filter(cells => cells.length > 1 || cells[0].trim() !== '');
 }
 
-// CSVヘッダ名 → フォーム要素の対応表
-const CSV_FIELD_MAP = [
-  { csv: '研究テーマ', key: 'theme', type: 'field', id: 'theme' },
-  { csv: '研究の背景・動機', key: 'background', type: 'field', id: 'background' },
-  { csv: '研究目的', key: 'purpose', type: 'field', id: 'purpose' },
-  { csv: '研究デザイン', key: 'design', type: 'field', id: 'design' },
-  { csv: '研究対象の疾患・領域', key: 'disease', type: 'field', id: 'disease' },
-  { csv: '研究対象者', key: 'subjects', type: 'field', id: 'subjects' },
-  { csv: '研究対象施設・部署', key: 'setting', type: 'field', id: 'setting' },
+function readCsvIdeaData(text) {
+  const rows = parseCsvText(text.replace(/^\uFEFF/, ''));
+  const [headers, values] = rows;
+  if (!headers?.includes('研究テーマ') || !headers.includes('研究目的')) {
+    throw new Error('このアプリから出力したCSVを選択してください。');
+  }
+  if (rows.length !== 2 || values.length !== headers.length || new Set(headers).size !== headers.length) {
+    throw new Error('列見出しと、対応する研究データ1行が必要です。');
+  }
 
-  { csv: '介入の有無', key: 'intervention', type: 'radio', name: 'intervention' },
-  { csv: '未承認薬・機器', key: 'unapproved', type: 'radio', name: 'unapproved' },
-  { csv: '企業からの資金提供', key: 'funding', type: 'radio', name: 'funding' },
-  { csv: '臨床研究法の対象', key: 'clinicalTrial', type: 'radio', name: 'clinicalTrial' },
-  { csv: '侵襲の程度', key: 'invasiveness', type: 'radio', name: 'invasiveness' },
-  { csv: '多施設共同研究', key: 'multicenter', type: 'radio', name: 'multicenter' },
-  { csv: '後ろ向き研究', key: 'retrospective', type: 'radio', name: 'retrospective' },
-  { csv: '研究種別（判定結果）', key: 'researchType', type: 'researchType' },
+  const cells = new Map(headers.map((label, index) => [label, values[index]]));
+  const data = Object.fromEntries(IDEA_FIELDS.filter(({csv}) => cells.has(csv)).map(({key, csv, type}) => {
+    const value = cells.get(csv);
+    return [key, type === 'checkbox' ? value === '有' : value];
+  }));
 
-  { csv: '主要評価項目', key: 'sapPrimaryEndpoint', type: 'field', id: 'sap-primary-endpoint' },
-  { csv: 'データの型', key: 'sapDatatype', type: 'radio', name: 'sap-datatype' },
-  { csv: '測定タイミング', key: 'sapTiming', type: 'field', id: 'sap-timing' },
-  { csv: '副次評価項目', key: 'sapSecondaryEndpoints', type: 'secondary' },
-  { csv: '解析対象集団', key: 'sapAnalysisSet', type: 'radio', name: 'sap-analysisset' },
-  { csv: '除外・中断の対処方針', key: 'sapExclusionPlan', type: 'field', id: 'sap-exclusion-plan' },
-  { csv: '主要解析手法', key: 'sapPrimaryMethod', type: 'field', id: 'sap-primary-method' },
-  { csv: '共変量調整', key: 'sapCovariate', type: 'radio', name: 'sap-covariate' },
-  { csv: '調整する共変量', key: 'sapCovariates', type: 'field', id: 'sap-covariates' },
-  { csv: '有意水準', key: 'sapAlpha', type: 'field', id: 'sap-alpha' },
-  { csv: '検定の方向性', key: 'sapSided', type: 'field', id: 'sap-sided' },
-  { csv: '統計ソフト', key: 'sapSoftware', type: 'field', id: 'sap-software' },
-  { csv: '感度分析', key: 'sapSensitivityChecks', type: 'sensitivity' },
-  { csv: '感度分析（その他）', key: 'sapSensitivityOther', type: 'field', id: 'sap-sensitivity-other' },
-  { csv: '欠損値の対処法', key: 'sapMissing', type: 'radio', name: 'sap-missing' },
-  { csv: '中止・脱落時の方針', key: 'sapDropoutPlan', type: 'field', id: 'sap-dropout-plan' },
-  { csv: '想定ドロップアウト率', key: 'sapDropoutRate', type: 'field', id: 'sap-dropout-rate' },
+  const endpoints = cells.get('副次評価項目') || '';
+  // 旧形式の「名称（型）；名称（型）」も読み込む
+  data.sapSecondaryEndpoints = cells.has('計算済みタブ')
+    ? JSON.parse(endpoints || '[]')
+    : endpoints.split(/[;；]/).flatMap(value => {
+      const match = value.match(/^(.*?)（([^（）]*)）$/);
+      return match ? [{ name: match[1], type: match[2] }] : [];
+    });
+  if (!Array.isArray(data.sapSecondaryEndpoints)) throw new Error('副次評価項目の形式が正しくありません。');
 
-  { csv: '倫理委員会開催日', key: 'startDate', type: 'field', id: 'start-date' },
-
-  { csv: 'ブラッシュアップ対象：基本情報', key: 'aiIncludeBasic', type: 'checkchk', id: 'ai-include-basic' },
-  { csv: 'ブラッシュアップ対象：デザイン', key: 'aiIncludeDesign', type: 'checkchk', id: 'ai-include-design' },
-  { csv: 'ブラッシュアップ対象：症例数', key: 'aiIncludeSamplesize', type: 'checkchk', id: 'ai-include-samplesize' },
-  { csv: 'ブラッシュアップ対象：SAP', key: 'aiIncludeSap', type: 'checkchk', id: 'ai-include-sap' },
-  { csv: '出力形式', key: 'aiOutputType', type: 'radio', name: 'ai-output-type' },
-  { csv: '追加の指示', key: 'aiExtraInstruction', type: 'field', id: 'ai-extra-instruction' },
-  { csv: 'SAPひな型全文', key: 'sapDraft', type: 'sapdraft' }
-];
-
-function applyCsvRow(row) {
-  const get = (k) => (row[k] == null ? '' : String(row[k]));
-
-  CSV_FIELD_MAP.forEach(item => {
-    const v = get(item.csv);
-    if (v === '') return;
-
-    switch (item.type) {
-      case 'field': {
-        const el = document.getElementById(item.id);
-        if (el) el.value = v;
-        break;
-      }
-      case 'radio': {
-        const el = document.querySelector(`input[name="${item.name}"][value="${v}"]`);
-        if (el) el.checked = true;
-        break;
-      }
-      case 'researchType': {
-        window._researchType = v;
-        break;
-      }
-      case 'checkchk': {
-        const el = document.getElementById(item.id);
-        if (el) el.checked = (v === '有');
-        break;
-      }
-      case 'sensitivity': {
-        v.split(/[;；、]/).forEach(s => {
-          const chk = document.querySelector(`.sap-sensitivity-chk[value="${s}"]`);
-          if (chk) chk.checked = true;
-        });
-        break;
-      }
-      case 'secondary': {
-        if (!v.trim()) break;
-        const list = document.getElementById('sap-secondary-list');
-        if (list) list.innerHTML = '';
-        v.split(/[;；]/).forEach(part => {
-          const m = part.trim().match(/^(.*?)（(.*?)）$/);
-          if (m) sapAddImportSecondary(m[1], m[2]);
-        });
-        break;
-      }
-      case 'sapdraft': {
-        window._sapDraft = v;
-        break;
-      }
-    }
-  });
-}
-
-function sapAddImportSecondary(name, type) {
-  const list = document.getElementById('sap-secondary-list');
-  if (!list) return;
-  const row = document.createElement('div');
-  row.className = 'sap-endpoint-row';
-  row.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:6px;';
-  row.innerHTML = `
-    <input type="text" class="sap-secondary-ep" value="${(name || '').replace(/"/g, '&quot;')}" style="flex:1;" />
-    <select class="sap-secondary-type" style="width:140px;">
-      <option value="">データ型</option>
-      <option value="continuous">連続変数</option>
-      <option value="count">カウント変数</option>
-      <option value="binary">二値変数</option>
-      <option value="survival">生存時間</option>
-      <option value="ordinal">順序変数</option>
-    </select>
-    <button class="btn btn-secondary" onclick="this.parentElement.remove(); saveResearchIdeaData();" style="padding:6px 10px;font-size:0.8rem;">削除</button>
-  `;
-  const sel = row.querySelector('.sap-secondary-type');
-  if (sel && type) sel.value = type;
-  list.appendChild(row);
-
-  row.querySelectorAll('input, select').forEach(el => {
-    el.addEventListener('input', saveResearchIdeaData);
-    el.addEventListener('change', saveResearchIdeaData);
-  });
+  data.sapSensitivityChecks = (cells.get('感度分析') || '').split(/[;；、]/);
+  data.sapDraft = cells.get('SAPひな型全文') || '';
+  data.calculatedTabs = (cells.get('計算済みタブ') || '').split('；').map(Number);
+  data.activeCalcTab = Number(cells.get('SAPに引き継ぐ計算タブ'));
+  return data;
 }
 
 async function handleCsvFile(file) {
-  const statusEl = document.getElementById('csv-status');
-  const setStatus = (msg, isErr) => {
-    if (!statusEl) return;
-    statusEl.textContent = msg;
-    statusEl.style.color = isErr ? 'var(--danger)' : 'var(--secondary)';
-    statusEl.style.display = 'block';
+  if (!file) return;
+  const request = ++csvImportRequest;
+  const status = document.getElementById('csv-status');
+  const setStatus = (message, error) => {
+    status.textContent = message;
+    status.style.color = error ? 'var(--danger)' : 'var(--secondary)';
+    status.style.display = 'block';
   };
 
-  if (!file) return;
   try {
     const text = await file.text();
-    const parsed = parseCsvText(text);
-    if (!parsed.length) { setStatus('CSVのデータが空です。', true); return; }
-
-    const header = parsed[0].map(h => h);
-    const hasHeader = header.some(h => /研究テーマ|研究目的/.test(h));
-    const dataRowIndex = hasHeader ? 1 : 0;
-    if (dataRowIndex >= parsed.length) { setStatus('データ行が見つかりません。', true); return; }
-
-    const row = {};
-    parsed[dataRowIndex].forEach((val, i) => { row[header[i]] = val; });
-
-    applyCsvRow(row);
-    saveResearchIdeaData();
-    setStatus(`CSVを読み込みました。「${file.name}」の内容をフォームに反映しました。`, false);
-    goToStep(1);
+    if (request !== csvImportRequest) return;
+    const data = readCsvIdeaData(text);
+    restoreResearchIdeaData(data);
+    const saved = saveResearchIdeaData();
+    const note = Object.hasOwn(data, 'c1Test') ? '' : ' 旧形式のCSVのため、症例数の計算条件は初期値です。';
+    setStatus(saved ? 'CSVの内容を復元しました。' + note
+      : 'CSVの内容を復元しましたが、ブラウザには保存できませんでした。' + note, !saved);
   } catch (e) {
+    if (request !== csvImportRequest) return;
     setStatus('CSVの読み込みに失敗しました: ' + e.message, true);
   }
+  goToStep(1);
 }
 
 function bindCsvImport() {
   const area = document.getElementById('csv-drop-area');
   const input = document.getElementById('csv-file-input');
-
-  if (!area || !input) return;
-
   ['dragenter', 'dragover'].forEach(evt => {
-    area.addEventListener(evt, (e) => {
+    area.addEventListener(evt, e => {
       e.preventDefault();
       area.classList.add('dragover');
     });
   });
   ['dragleave', 'drop'].forEach(evt => {
-    area.addEventListener(evt, (e) => {
+    area.addEventListener(evt, e => {
       e.preventDefault();
       area.classList.remove('dragover');
     });
   });
-  area.addEventListener('drop', (e) => {
-    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (file) handleCsvFile(file);
+  area.addEventListener('drop', e => handleCsvFile(e.dataTransfer?.files[0]));
+  input.addEventListener('change', () => {
+    const file = input.files[0];
+    input.value = '';
+    handleCsvFile(file);
   });
-  input.addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (file) handleCsvFile(file);
-  });
-
-  input.addEventListener('click', (e) => e.stopPropagation());
+  input.addEventListener('click', e => e.stopPropagation());
   area.addEventListener('click', openCsvPicker);
 }
 
 function bindAutoSave() {
-  const selectors = [
-    '#theme', '#background', '#purpose', '#design', '#disease', '#subjects', '#setting',
-    'input[name="intervention"]', 'input[name="unapproved"]', 'input[name="funding"]',
-    'input[name="clinicalTrial"]', 'input[name="invasiveness"]',
-    'input[name="multicenter"]', 'input[name="retrospective"]',
+  const selectors = IDEA_FIELDS.map(({selector}) => selector).concat(
+    '.sap-secondary-ep', '.sap-secondary-type', '.sap-sensitivity-chk'
+  ).join(', ');
+  document.addEventListener('input', e => {
+    const input = e.target;
+    if (!input.matches(selectors)) return;
 
-    '#c1-test', '#c1-alpha', '#c1-power', '#c1-m1', '#c1-m2', '#c1-sd', '#c1-ratio',
-    '#c2-test', '#c2-alpha', '#c2-power', '#c2-p1', '#c2-p2', '#c2-ratio',
-    '#c3-test', '#c3-alpha', '#c3-power', '#c3-diff', '#c3-sd',
-    '#c4-alpha', '#c4-p', '#c4-d', '#c4-prev',
-    '#c5-test', '#c5-alpha', '#c5-power', '#c5-mu0', '#c5-mu1', '#c5-sd',
+    const calcMatch = input.id.match(/^c([1-5])-/);
+    if (calcMatch || input.closest('#panel-1, #panel-4')) renderSAPDraft('');
+    if (calcMatch) {
+      clearCalcResult(Number(calcMatch[1]));
+      sapUpdateSampleSizeSummary();
+    } else if (CLASSIFICATION_FIELDS.includes(input.name)) {
+      runClassification();
+    }
 
-    '#sap-primary-endpoint', 'input[name="sap-datatype"]', '#sap-timing',
-    '.sap-secondary-ep', '.sap-secondary-type',
-    'input[name="sap-analysisset"]', '#sap-exclusion-plan',
-    '#sap-primary-method', 'input[name="sap-covariate"]', '#sap-covariates',
-    '#sap-alpha', '#sap-sided', '#sap-software',
-    '.sap-sensitivity-chk', '#sap-sensitivity-other',
-    'input[name="sap-missing"]', '#sap-dropout-plan', '#sap-dropout-rate',
-
-    '#start-date',
-    '#ai-include-basic', '#ai-include-design', '#ai-include-samplesize', '#ai-include-sap',
-    'input[name="ai-output-type"]', '#ai-extra-instruction'
-  ];
-
-  selectors.forEach(selector => {
-    document.querySelectorAll(selector).forEach(el => {
-      el.addEventListener('input', saveResearchIdeaData);
-      el.addEventListener('change', saveResearchIdeaData);
-    });
+    saveResearchIdeaData();
   });
 }
+
+const CLASSIFICATION_FIELDS = ['intervention', 'unapproved', 'funding', 'clinicalTrial', 'invasiveness', 'multicenter', 'retrospective'];
 
 // ── Classification logic ──
 function runClassification() {
@@ -544,8 +434,6 @@ function runClassification() {
   const unapproved    = getRadio('unapproved');
   const funding       = getRadio('funding');
   const clinicalTrial = getRadio('clinicalTrial');
-  const invasiveness  = getRadio('invasiveness');
-  const multicenter   = getRadio('multicenter');
   const retrospective = getRadio('retrospective');
 
   let type = '', badgeClass = '', description = '', flowSteps = [];
@@ -556,6 +444,10 @@ function runClassification() {
     type = '特定臨床研究';
     badgeClass = 'badge-spec';
     description = '臨床研究法が適用される特定臨床研究です。認定臨床研究審査委員会（CRB）の審査、jRCTへの登録、モニタリングが必須です。';
+  } else if (intervention === 'yes' && (!clinicalTrial || !unapproved || !funding)) {
+    description = '臨床研究法の対象、薬剤・機器の使用、企業資金の有無を入力してください。';
+  } else if (intervention === 'no' && !retrospective) {
+    description = '既存資料・診療情報のみを用いるか選択してください。';
   } else {
     flowSteps.push({ text: '研究に「介入」を行いますか？', type: 'question' });
 
@@ -577,6 +469,15 @@ function runClassification() {
           type = '医師主導治験';
           badgeClass = 'badge-trial';
           description = '医師が自ら実施する治験です。GCPの適用を受けます。治験計画届（薬機法第80条の2）が必要で、倫理審査委員会の審査と規制当局への届出が必要です。';
+        }
+      } else if (unapproved === 'na') {
+        flowSteps.push({ text: '薬剤・機器を使用しない介入', type: 'answer-no' });
+        if (funding === 'yes') {
+          description = '薬剤・機器を使用しない企業資金提供ありの介入です。研究種別は臨床研究支援センターに確認してください。';
+        } else {
+          type = '介入研究（非特定臨床研究）';
+          badgeClass = 'badge-inv';
+          description = '薬剤・機器を使用しない介入研究です。適用される指針と審査手続きを確認してください。';
         }
       } else {
         flowSteps.push({ text: 'いいえ（承認済み薬剤のみ）→ 承認済みの介入', type: 'answer-no' });
@@ -616,15 +517,12 @@ function runClassification() {
         description += ' ⚠️ 企業（製薬・医療機器）からの資金提供がある場合、介入研究では臨床研究法上の特定臨床研究に該当する可能性があります。研究内容を改めて確認し、必要に応じて臨床研究支援室に相談してください。';
       }
     } else {
-      type = '判定するには入力が必要です';
-      badgeClass = '';
       description = 'ステップ1に戻り、「介入を行いますか？」を選択してください。';
       flowSteps = [{ text: '介入の有無が選択されていません。ステップ1に戻ってください。', type: 'question' }];
     }
   }
 
   window._researchType = type;
-  saveResearchIdeaData();
 
   const fc = document.getElementById('flowchart-visual');
   if (fc) {
@@ -662,13 +560,18 @@ function runClassification() {
 
   const desc = document.getElementById('classification-desc');
   if (desc) {
-    desc.innerHTML = description;
+    desc.textContent = description;
     desc.classList.remove('hidden');
   }
 }
 
 // ============================================================
 // ── Novelty / keywords ──
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
 // ============================================================
 window._selectedKwEn = new Set();
 window._selectedKwJa = new Set();
@@ -691,8 +594,8 @@ function renderNovelty() {
         <h4>英語キーワード（PubMed用）</h4>
         <div class="kw-tag-list" id="kw-en-list">
           ${keywords.en.map((k) =>
-            `<button class="kw-tag" data-lang="en" data-kw="${k.replace(/"/g, '&quot;')}"
-              onclick="toggleKwTag(this,'en')">${k}</button>`
+            `<button class="kw-tag" data-lang="en" data-kw="${escapeHtml(k)}"
+              onclick="toggleKwTag(this,'en')">${escapeHtml(k)}</button>`
           ).join('')}
         </div>
       </div>
@@ -700,8 +603,8 @@ function renderNovelty() {
         <h4>日本語キーワード（医中誌Web用）</h4>
         <div class="kw-tag-list" id="kw-ja-list">
           ${keywords.ja.map((k) =>
-            `<button class="kw-tag" data-lang="ja" data-kw="${k.replace(/"/g, '&quot;')}"
-              onclick="toggleKwTag(this,'ja')">${k}</button>`
+            `<button class="kw-tag" data-lang="ja" data-kw="${escapeHtml(k)}"
+              onclick="toggleKwTag(this,'ja')">${escapeHtml(k)}</button>`
           ).join('')}
         </div>
       </div>
@@ -714,10 +617,10 @@ function renderNovelty() {
     assess.innerHTML = `
       <h3>📌 新規性評価の視点</h3>
       <div class="doc-list">
-        <div class="doc-item"><span class="doc-num">Population</span><span>${getVal('subjects') || '（未入力）'}</span></div>
-        <div class="doc-item"><span class="doc-num">Setting</span><span>${getVal('setting') || '（未入力）'}</span></div>
-        <div class="doc-item"><span class="doc-num">Design</span><span>${getVal('design') || '（未入力）'}</span></div>
-        <div class="doc-item"><span class="doc-num">研究種別</span><span>${window._researchType || '（要判定）'}</span></div>
+        <div class="doc-item"><span class="doc-num">Population</span><span>${escapeHtml(getVal('subjects') || '（未入力）')}</span></div>
+        <div class="doc-item"><span class="doc-num">Setting</span><span>${escapeHtml(getVal('setting') || '（未入力）')}</span></div>
+        <div class="doc-item"><span class="doc-num">Design</span><span>${escapeHtml(getVal('design') || '（未入力）')}</span></div>
+        <div class="doc-item"><span class="doc-num">研究種別</span><span>${escapeHtml(window._researchType || '（要判定）')}</span></div>
       </div>
     `;
   }
@@ -965,10 +868,9 @@ function generateKeywords(theme, disease, purpose) {
 // ── Documents list ──
 function renderDocuments() {
   const type = window._researchType || '';
-  const retrospective = getRadio('retrospective');
-
-  const isTrial = type.includes('治験');
-  const isObs = type.includes('観察研究');
+  const isRetrospective = type === '後ろ向き観察研究';
+  const multicenter = getRadio('multicenter');
+  const isTrial = type === '企業治験' || type === '医師主導治験';
 
   let html = '';
 
@@ -979,7 +881,7 @@ function renderDocuments() {
         <div class="doc-item">
           <span class="doc-num">様式5</span>
           <span>
-            <a href="https://morikawa001.github.io/reserch_idea_form/study-plan-outline.html"
+            <a href="study-plan-outline.html?from=idea"
                target="_blank"
                rel="noopener noreferrer"
                onclick="openForm5WithData(event)">
@@ -995,7 +897,7 @@ function renderDocuments() {
       </div>
     </div>`;
 
-  if (isObs && retrospective === 'yes') {
+  if (isRetrospective && multicenter === 'no') {
     html += `
       <div class="doc-section">
         <h4>📋 後ろ向き観察研究（SCC内後向き観察研究用）</h4>
@@ -1005,7 +907,9 @@ function renderDocuments() {
           <div class="doc-item"><span class="doc-num">院内掲示文書</span><span>様式39 院内掲示文書（オプトアウト対応）</span><span class="optional">条件付</span></div>
         </div>
       </div>`;
-  } else if (isObs) {
+  } else if (isRetrospective) {
+    html += '<div class="info-box">様式8-3はSCC内後向き観察研究用です。研究の実施施設を確認し、必要書類は臨床研究支援センターに確認してください。</div>';
+  } else if (type === '前向き観察研究') {
     html += `
       <div class="doc-section">
         <h4>📋 前向き観察研究</h4>
@@ -1019,7 +923,7 @@ function renderDocuments() {
       </div>`;
   }
 
-  if (!isObs) {
+  if (type === '介入研究（非特定臨床研究）') {
     html += `
       <div class="doc-section">
         <h4>📋 介入研究共通書類</h4>
@@ -1047,6 +951,12 @@ function renderDocuments() {
           <div class="doc-item"><span class="doc-num">様式20</span><span>重篤な有害事象等報告書</span><span class="required">必須</span></div>
         </div>
       </div>`;
+  }
+
+  if (!type) {
+    html += '<div class="info-box">研究種別を判定した後、研究種別ごとの書類を確認できます。</div>';
+  } else if (type === '特定臨床研究') {
+    html += '<div class="info-box">特定臨床研究の提出先と必要様式は、臨床研究支援センターに確認してください。</div>';
   }
 
   const container = document.getElementById('documents-list-area');
@@ -1115,7 +1025,8 @@ function inverseNormal(p) {
     (((((b1 * r + b2) * r + b3) * r + b4) * r + b5) * r + 1);
 }
 
-function calcTTest() {
+function calcTTest(interactive = true) {
+  if (!validateCalcInputs(1, interactive)) return;
   const two = document.getElementById('c1-test').value === 'two';
   const alpha = parseFloat(document.getElementById('c1-alpha').value);
   const power = parseFloat(document.getElementById('c1-power').value);
@@ -1127,19 +1038,19 @@ function calcTTest() {
   const za = zAlpha(alpha, two);
   const zb = zBeta(power);
   const d = Math.abs(m1 - m2) / sd;
-  const n1 = Math.ceil((za + zb) ** 2 * (1 + 1 / ratio) / d ** 2);
-  const n2 = Math.ceil(n1 * ratio);
+  const n1 = Math.max(2, Math.ceil((za + zb) ** 2 * (1 + 1 / ratio) / d ** 2));
+  const n2 = Math.max(2, Math.ceil(n1 * ratio));
 
-  showCalcResult('c1-result', [
+  finishCalculation(1, n1 + n2, [
     { val: n1, lbl: '対照群（人）' },
     { val: n2, lbl: '介入群（人）' },
     { val: n1 + n2, lbl: '総症例数（人）' },
     { val: d.toFixed(2), lbl: "Cohen's d" }
-  ]);
-  saveResearchIdeaData();
+  ], interactive);
 }
 
-function calcProportions() {
+function calcProportions(interactive = true) {
+  if (!validateCalcInputs(2, interactive)) return;
   const two = document.getElementById('c2-test').value === 'two';
   const alpha = parseFloat(document.getElementById('c2-alpha').value);
   const power = parseFloat(document.getElementById('c2-power').value);
@@ -1157,16 +1068,16 @@ function calcProportions() {
   );
   const n2 = Math.ceil(n1 * ratio);
 
-  showCalcResult('c2-result', [
+  finishCalculation(2, n1 + n2, [
     { val: n1, lbl: '対照群（人）' },
     { val: n2, lbl: '介入群（人）' },
     { val: n1 + n2, lbl: '総症例数（人）' },
     { val: ((p2 - p1) * 100).toFixed(1) + '%', lbl: '反応率の差' }
-  ]);
-  saveResearchIdeaData();
+  ], interactive);
 }
 
-function calcPaired() {
+function calcPaired(interactive = true) {
+  if (!validateCalcInputs(3, interactive)) return;
   const two = document.getElementById('c3-test').value === 'two';
   const alpha = parseFloat(document.getElementById('c3-alpha').value);
   const power = parseFloat(document.getElementById('c3-power').value);
@@ -1176,16 +1087,16 @@ function calcPaired() {
   const za = zAlpha(alpha, two);
   const zb = zBeta(power);
   const d = Math.abs(diff) / sd;
-  const n = Math.ceil((za + zb) ** 2 / d ** 2);
+  const n = Math.max(2, Math.ceil((za + zb) ** 2 / d ** 2));
 
-  showCalcResult('c3-result', [
+  finishCalculation(3, n, [
     { val: n, lbl: '必要症例数（人）' },
     { val: d.toFixed(2), lbl: "Cohen's d" }
-  ]);
-  saveResearchIdeaData();
+  ], interactive);
 }
 
-function calcSensSpec() {
+function calcSensSpec(interactive = true) {
+  if (!validateCalcInputs(4, interactive)) return;
   const alpha = parseFloat(document.getElementById('c4-alpha').value);
   const p = parseFloat(document.getElementById('c4-p').value);
   const d = parseFloat(document.getElementById('c4-d').value);
@@ -1193,16 +1104,18 @@ function calcSensSpec() {
 
   const za = zAlpha(alpha, true);
   const nTarget = Math.ceil(za ** 2 * p * (1 - p) / d ** 2);
-  const nTotal = Math.ceil(nTarget / prev);
+  const specificity = getVal('c4-metric') === 'specificity';
+  const targetShare = specificity ? Number((1 - prev).toPrecision(15)) : prev;
+  const nTotal = Math.ceil(nTarget / targetShare);
 
-  showCalcResult('c4-result', [
-    { val: nTarget, lbl: '陽性例数（人）' },
+  finishCalculation(4, nTotal, [
+    { val: nTarget, lbl: specificity ? '陰性例数（人）' : '陽性例数（人）' },
     { val: nTotal, lbl: '総対象者数（人）' }
-  ]);
-  saveResearchIdeaData();
+  ], interactive);
 }
 
-function calcOneSample() {
+function calcOneSample(interactive = true) {
+  if (!validateCalcInputs(5, interactive)) return;
   const two = document.getElementById('c5-test').value === 'two';
   const alpha = parseFloat(document.getElementById('c5-alpha').value);
   const power = parseFloat(document.getElementById('c5-power').value);
@@ -1213,33 +1126,76 @@ function calcOneSample() {
   const za = zAlpha(alpha, two);
   const zb = zBeta(power);
   const d = Math.abs(mu1 - mu0) / sd;
-  const n = Math.ceil((za + zb) ** 2 / d ** 2);
+  const n = Math.max(2, Math.ceil((za + zb) ** 2 / d ** 2));
 
-  showCalcResult('c5-result', [
+  finishCalculation(5, n, [
     { val: n, lbl: '必要症例数（人）' },
     { val: d.toFixed(2), lbl: "Cohen's d" }
-  ]);
+  ], interactive);
+}
+
+const calculators = [calcTTest, calcProportions, calcPaired, calcSensSpec, calcOneSample];
+
+// 画面とSAPで同じ計算結果を参照する
+function finishCalculation(tab, total, items, interactive) {
+  const el = document.getElementById('c' + tab + '-result');
+  const valid = Number.isSafeInteger(total) && total > 0 && items.every(item =>
+    Number.isFinite(parseFloat(item.val))
+  );
+  clearCalcResult(tab);
+  if (valid) {
+    const name = tab === 4
+      ? CALCULATOR_NAMES[tab - 1] + '（' + (getVal('c4-metric') === 'specificity' ? '特異度' : '感度') + '）'
+      : CALCULATOR_NAMES[tab - 1];
+    calcResults.set(tab, { name, total, items });
+    el.replaceChildren(...items.map(({val, lbl}) => {
+      const number = document.createElement('div');
+      number.className = 'calc-num';
+      const value = document.createElement('div');
+      value.className = 'val';
+      value.textContent = val;
+      const label = document.createElement('div');
+      label.className = 'lbl';
+      label.textContent = lbl;
+      number.append(value, label);
+      return number;
+    }));
+    el.classList.remove('hidden');
+  } else if (interactive) {
+    el.textContent = '症例数を計算できません。入力範囲と、比較する値に差があることを確認してください。';
+    el.classList.remove('hidden');
+  }
+
+  if (interactive) {
+    if (valid) activeCalcTab = tab;
+    renderSAPDraft('');
+    sapUpdateSampleSizeSummary();
+    saveResearchIdeaData();
+  }
+}
+
+function clearCalcResult(tab) {
+  calcResults.delete(tab);
+  if (activeCalcTab === tab) activeCalcTab = null;
+  const el = document.getElementById('c' + tab + '-result');
+  el.textContent = '';
+  el.classList.add('hidden');
+}
+
+function resetCalc(tab) {
+  clearCalcResult(tab);
+  renderSAPDraft('');
+  sapUpdateSampleSizeSummary();
   saveResearchIdeaData();
 }
 
-function showCalcResult(id, items) {
-  const el = document.getElementById(id);
-  if (!el) return;
-
-  el.innerHTML = items.map(i => `
-    <div class="calc-num">
-      <div class="val">${i.val}</div>
-      <div class="lbl">${i.lbl}</div>
-    </div>
-  `).join('');
-
-  el.classList.remove('hidden');
-}
-
-function resetCalc(n) {
-  const el = document.getElementById('c' + n + '-result');
-  if (el) el.classList.add('hidden');
-  saveResearchIdeaData();
+// 入力の最小値・最大値を確認する。刻み幅は表示上の操作単位として扱う
+function validateCalcInputs(tab, interactive) {
+  const inputs = Array.from(document.querySelectorAll('#cpanel-' + tab + ' input[type="number"]'));
+  const valid = inputs.every(input => Number.isFinite(input.valueAsNumber)
+    && !input.validity.rangeUnderflow && !input.validity.rangeOverflow);
+  if (!valid) finishCalculation(tab, null, [], interactive);
+  return valid;
 }
 
 function switchCalcTab(n) {
@@ -1249,6 +1205,16 @@ function switchCalcTab(n) {
 
     const btn = document.getElementById('ctab-' + i);
     if (btn) btn.style.borderBottom = i === n ? '3px solid var(--primary)' : '';
+  }
+}
+
+function selectCalcTab(tab) {
+  switchCalcTab(tab);
+  if (calcResults.has(tab) && activeCalcTab !== tab) {
+    activeCalcTab = tab;
+    renderSAPDraft('');
+    sapUpdateSampleSizeSummary();
+    saveResearchIdeaData();
   }
 }
 
@@ -1317,7 +1283,6 @@ function generateSchedule() {
       `).join('')}
     </div>
   `;
-  saveResearchIdeaData();
 }
 
 // ── Markdown → HTML ──
@@ -1409,20 +1374,11 @@ function restartFromEnd() {
 }
 
 function resetAllInputs() {
-  document.querySelectorAll('input, textarea, select').forEach(el => {
-    if (el.type === 'checkbox' || el.type === 'radio') {
-      el.checked = false;
-    } else {
-      el.value = '';
-    }
-  });
-
-  window._researchType = null;
+  csvImportRequest++;
+  restoreResearchIdeaData({});
   window._selectedKwEn = new Set();
   window._selectedKwJa = new Set();
-  window._sapDraft = '';
-
-  localStorage.removeItem('researchIdeaFormData');
+  localStorage.removeItem(IDEA_STORAGE_KEY);
 
   const fv = document.getElementById('flowchart-visual');
   if (fv) fv.innerHTML = '';
@@ -1471,13 +1427,11 @@ function resetAllInputs() {
 
 // ── Init ──
 window.addEventListener('DOMContentLoaded', () => {
-  generateSchedule();
-  window._selectedKwEn = new Set();
-  window._selectedKwJa = new Set();
+  initialIdeaFields = collectIdeaFields();
+  restoreResearchIdeaData(loadResearchIdeaData() || {});
   renderDbList();
   bindAutoSave();
   bindCsvImport();
-  saveResearchIdeaData();
 });
 
 // ============================================================
@@ -1508,13 +1462,11 @@ function sapGoTo(n) {
   if (bar) bar.style.width = pct + '%';
   if (label) label.textContent = 'Step ' + n + ' / ' + SAP_TOTAL;
 
-  if (n === 4) sapUpdateMethodRecommend();
+  if (n === 4) sapUpdateMethodRecommend(false);
   if (n === 7) sapUpdateSampleSizeSummary();
-
-  saveResearchIdeaData();
 }
 
-function sapUpdateDatatype() {
+function sapUpdateDatatype(selectRecommendation = true) {
   const val = getRadio('sap-datatype');
   const tip = document.getElementById('sap-datatype-tip');
   if (!tip) return;
@@ -1534,11 +1486,10 @@ function sapUpdateDatatype() {
     tip.classList.add('hidden');
   }
 
-  sapUpdateMethodRecommend();
-  saveResearchIdeaData();
+  sapUpdateMethodRecommend(selectRecommendation);
 }
 
-function sapUpdateMethodRecommend() {
+function sapUpdateMethodRecommend(selectRecommendation = true) {
   const datatype = getRadio('sap-datatype');
   const el = document.getElementById('sap-method-recommend');
   const sel = document.getElementById('sap-primary-method');
@@ -1555,11 +1506,11 @@ function sapUpdateMethodRecommend() {
   if (datatype && recommends[datatype]) {
     const r = recommends[datatype];
     el.textContent = r.text;
-    if (sel && !sel.value) sel.value = r.value;
-    sapShowMethodDetail();
+    if (selectRecommendation && sel && !sel.value) sel.value = r.value;
   } else {
     el.textContent = '← Step 1 でデータ型を選択すると、ここに推奨手法が表示されます';
   }
+  sapShowMethodDetail();
 }
 
 function sapShowMethodDetail() {
@@ -1594,83 +1545,56 @@ function sapShowMethodDetail() {
   } else {
     detail.classList.add('hidden');
   }
+}
 
-  saveResearchIdeaData();
+function appendSecondaryEndpoint(name = '', type = '') {
+  const list = document.getElementById('sap-secondary-list');
+  const row = document.getElementById('sap-secondary-template').content.firstElementChild.cloneNode(true);
+  row.querySelector('.sap-secondary-ep').value = name;
+  row.querySelector('.sap-secondary-type').value = type || '';
+  list.appendChild(row);
 }
 
 function sapAddSecondary() {
-  const list = document.getElementById('sap-secondary-list');
-  if (!list) return;
+  appendSecondaryEndpoint();
+  renderSAPDraft('');
+  saveResearchIdeaData();
+}
 
-  const row = document.createElement('div');
-  row.className = 'sap-endpoint-row';
-  row.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:6px;';
-  row.innerHTML = `
-    <input type="text" class="sap-secondary-ep" placeholder="例：副作用発生率、QOLスコア変化量" style="flex:1;" />
-    <select class="sap-secondary-type" style="width:140px;">
-      <option value="">データ型</option>
-      <option value="continuous">連続変数</option>
-      <option value="count">カウント変数</option>
-      <option value="binary">二値変数</option>
-      <option value="survival">生存時間</option>
-      <option value="ordinal">順序変数</option>
-    </select>
-    <button class="btn btn-secondary" onclick="this.parentElement.remove(); saveResearchIdeaData();" style="padding:6px 10px;font-size:0.8rem;">削除</button>
-  `;
-  list.appendChild(row);
-
-  row.querySelectorAll('input, select').forEach(el => {
-    el.addEventListener('input', saveResearchIdeaData);
-    el.addEventListener('change', saveResearchIdeaData);
-  });
-
+function sapRemoveSecondary(button) {
+  button.closest('.sap-endpoint-row').remove();
+  renderSAPDraft('');
   saveResearchIdeaData();
 }
 
 function sapCalcAdjusted() {
-  const rate = parseFloat(document.getElementById('sap-dropout-rate')?.value || 10);
+  const input = document.getElementById('sap-dropout-rate');
+  const rate = input.valueAsNumber;
   const el = document.getElementById('sap-adjusted-n');
-  if (!el) return;
-
-  const res = getActiveCalcResult();
-  if (!res) {
+  const result = calcResults.get(activeCalcTab);
+  if (!result) {
     el.textContent = '─';
     return;
   }
-
-  let baseN = null;
-  res.querySelectorAll('.val').forEach(v => {
-    const n = parseInt(v.textContent, 10);
-    if (!isNaN(n) && (baseN === null || n > baseN)) baseN = n;
-  });
-
-  if (baseN === null) {
-    el.textContent = '─';
+  if (!Number.isFinite(rate) || !input.validity.valid) {
+    el.textContent = '脱落率を入力範囲内で指定してください。';
     return;
   }
 
-  const adjusted = Math.ceil(baseN / (1 - rate / 100));
-  el.textContent = `${adjusted}（ベース ${baseN} / 脱落率 ${rate}%）`;
-  saveResearchIdeaData();
+  const adjusted = Math.ceil(result.total / (1 - rate / 100));
+  el.textContent = adjusted + '（ベース ' + result.total + ' / 脱落率 ' + rate + '%）';
 }
 
 function sapUpdateSampleSizeSummary() {
   const el = document.getElementById('sap-samplesize-summary');
-  if (!el) return;
+  el.textContent = calcResultSummary() || 'Step 3 で使用する方法の症例数を計算してください。';
+  sapCalcAdjusted();
+}
 
-  const res = getActiveCalcResult();
-  if (!res) {
-    el.textContent = 'Step 3 の結果がありません。';
-    return;
-  }
-
-  let text = '';
-  res.querySelectorAll('.calc-num').forEach(item => {
-    const val = item.querySelector('.val')?.textContent || '';
-    const lbl = item.querySelector('.lbl')?.textContent || '';
-    text += `${lbl} ${val}\n`;
-  });
-  el.textContent = text.trim() || 'Step 3 の結果がありません。';
+function renderSAPDraft(draft) {
+  window._sapDraft = draft;
+  document.getElementById('sap-draft-area').classList.toggle('hidden', !draft);
+  document.getElementById('sap-draft-content').textContent = draft;
 }
 
 function generateSAPDraft() {
@@ -1687,7 +1611,9 @@ function generateSAPDraft() {
   const missing = getRadio('sap-missing');
   const exclusion = document.getElementById('sap-exclusion-plan')?.value;
   const dropout = document.getElementById('sap-dropout-plan')?.value;
-  const dropoutRate = document.getElementById('sap-dropout-rate')?.value || 10;
+  const dropoutRate = document.getElementById('sap-dropout-rate').value;
+  const sampleSize = calcResultSummary();
+  const adjusted = document.getElementById('sap-adjusted-n').textContent;
   const sensChecks = Array.from(document.querySelectorAll('.sap-sensitivity-chk:checked')).map(c => c.value);
   const sensitivityOther = document.getElementById('sap-sensitivity-other')?.value;
   const secondaryEps = Array.from(document.querySelectorAll('.sap-secondary-ep'))
@@ -1750,15 +1676,13 @@ ${secondaryEps || '特になし'}
 中止・脱落時の方針：${dropout || '未入力'}
 
 7. 症例数との整合
-想定ドロップアウト率：${dropoutRate}%
+想定ドロップアウト率：${dropoutRate ? dropoutRate + '%' : '未入力'}
+${sampleSize || '症例数は未計算'}
+補正後の登録必要症例数：${adjusted}
 症例数計算結果との整合を確認し、登録予定症例数を最終決定する。`;
 
   const area = document.getElementById('sap-draft-area');
-  const content = document.getElementById('sap-draft-content');
-  if (area) area.classList.remove('hidden');
-  if (content) content.textContent = draft;
-
-  window._sapDraft = draft;
+  renderSAPDraft(draft);
   saveResearchIdeaData();
 
   area?.scrollIntoView({ behavior: 'smooth', block: 'start' });
