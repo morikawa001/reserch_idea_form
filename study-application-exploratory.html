@@ -216,7 +216,7 @@ table.form.form-fill td.fill, table.form.form-fill th.fill{height:100%;}
       </div>
 
       <h3>4〜10</h3>
-      <label for="place">4.研究機関名・研究実施場所</label><input type="text" id="place" value="静岡がんセンター">
+      <label for="place">4.研究機関名・研究実施場所</label><input type="text" id="place" placeholder="例：所属する研究機関・実施部署">
       <label for="responsibleName">5.研究実施責任者氏名</label><input type="text" id="responsibleName">
       <label for="researchers">6.研究者氏名</label><textarea id="researchers"></textarea>
       <label for="collab">7.共同研究機関（代表研究者名とその役割）</label><textarea id="collab"></textarea>
@@ -250,11 +250,11 @@ table.form.form-fill td.fill, table.form.form-fill th.fill{height:100%;}
       <label for="riskMin">(3)最小化対策</label><textarea id="riskMin"></textarea>
 
       <h3>13.保存・廃棄</h3>
-      <label><input type="checkbox" id="store_during_sc"> 研究期間中：静岡がんセンター内で保存する</label>
+      <label><input type="checkbox" id="store_during_sc"> 研究期間中：本研究機関内で保存する</label>
       <label><input type="checkbox" id="store_during_collab"> 研究期間中：共同研究機関で保存する</label>
-      <label><input type="checkbox" id="store_during_both"> 研究期間中：静岡がんセンター内で保存し、かつ共同研究機関で保存する</label>
-      <label><input type="checkbox" id="store_during_registry"> 研究期間中：静岡がんセンター内で保存し、かつ学会登録</label>
-      <label><input type="checkbox" id="manager_sc"> 保存管理責任者：静岡がんセンターの研究実施責任者</label>
+      <label><input type="checkbox" id="store_during_both"> 研究期間中：本研究機関内で保存し、かつ共同研究機関で保存する</label>
+      <label><input type="checkbox" id="store_during_registry"> 研究期間中：本研究機関内で保存し、かつ学会登録</label>
+      <label><input type="checkbox" id="manager_sc"> 保存管理責任者：本研究機関の研究実施責任者</label>
       <label><input type="checkbox" id="manager_other"> 保存管理責任者：①以外の研究者が管理する</label>
       <div class="grid2">
         <div><label for="managerAff">所属</label><input type="text" id="managerAff"></div>
@@ -264,13 +264,13 @@ table.form.form-fill td.fill, table.form.form-fill th.fill{height:100%;}
       <label><input type="checkbox" id="save_blood"> 研究終了後：血液・組織等の保存</label><input type="text" id="save_blood_until" placeholder="保存期間 年12月31日まで">
       <label><input type="checkbox" id="save_data"> 研究終了後：データの保存（対応表を含む）</label><input type="text" id="save_data_until" placeholder="保存期間 年12月31日まで">
       <label><input type="checkbox" id="save_other_check"> 研究終了後：その他</label><input type="text" id="save_other_text">
-      <label><input type="checkbox" id="after_place_sc"> 保存の場所と保存管理責任者：静岡がんセンター内で保存する</label>
+      <label><input type="checkbox" id="after_place_sc"> 保存の場所と保存管理責任者：本研究機関内で保存する</label>
       <input type="text" id="after_place_sc_place" placeholder="場所">
       <input type="text" id="after_place_sc_person" placeholder="所属・職名・氏名">
       <label><input type="checkbox" id="after_place_collab"> 保存の場所と保存管理責任者：共同研究機関で保存する</label>
       <input type="text" id="after_place_collab_place" placeholder="場所">
       <input type="text" id="after_place_collab_person1" placeholder="共同研究機関：所属・職名・氏名">
-      <input type="text" id="after_place_collab_person2" placeholder="静岡がんセンター：所属・職名・氏名">
+      <input type="text" id="after_place_collab_person2" placeholder="本研究機関：所属・職名・氏名">
       <label><input type="checkbox" id="dispose_sealed"> 廃棄：密封容器に廃棄</label>
       <label><input type="checkbox" id="dispose_burn"> 廃棄：焼却処分</label>
       <label><input type="checkbox" id="dispose_shred"> 廃棄：紙はシュレッダー、電子データは完全消去</label>
@@ -299,7 +299,7 @@ table.form.form-fill td.fill, table.form.form-fill th.fill{height:100%;}
       <label><input type="checkbox" id="pi_store_isolated"> 他と切り離されたコンピュータを使用し、外部記憶媒体に記録させ、その記憶媒体は鍵をかけて厳重に保管する</label>
       <label><input type="checkbox" id="pi_store_room"> 個人情報管理室で管理する</label>
       <label><input type="checkbox" id="pi_store_other_check"> その他</label><input type="text" id="pi_store_other">
-      <label><input type="checkbox" id="pi_place_sc"> 作成元個人情報の保管場所：静岡がんセンター内</label><input type="text" id="pi_place_sc_text" placeholder="場所">
+      <label><input type="checkbox" id="pi_place_sc"> 作成元個人情報の保管場所：本研究機関内</label><input type="text" id="pi_place_sc_text" placeholder="場所">
       <label><input type="checkbox" id="pi_place_other_check"> 作成元個人情報の保管場所：その他</label><input type="text" id="pi_place_other" placeholder="場所">
 
       <label><input type="checkbox" id="recv_applicable"> (2) 他施設から試料・情報を受け取る：該当する</label>
@@ -338,7 +338,7 @@ table.form.form-fill td.fill, table.form.form-fill th.fill{height:100%;}
       <label><input type="checkbox" id="provide_send_mail"> 送付方法：郵送</label>
       <label><input type="checkbox" id="provide_send_bring"> 送付方法：持参</label>
       <label><input type="checkbox" id="provide_send_other_check"> 送付方法：その他</label><input type="text" id="provide_send_other">
-      <label><input type="checkbox" id="provide_process_sc"> 加工の方法：静岡がんセンターにて個々の対象者を識別することができないように加工する</label>
+      <label><input type="checkbox" id="provide_process_sc"> 加工の方法：本研究機関にて個々の対象者を識別することができないように加工する</label>
       <label><input type="checkbox" id="provide_process_other_check"> 加工の方法：その他</label><input type="text" id="provide_process_other">
 
       <h3>15〜23</h3>
@@ -394,7 +394,7 @@ table.form.form-fill td.fill, table.form.form-fill th.fill{height:100%;}
       <label><input type="checkbox" id="rel_none"> 21.本研究に企業等は関与しない</label>
       <label><input type="checkbox" id="rel_ip_share"> 21.企業・団体と知財を共有する</label><input type="text" id="rel_ip_share_text" placeholder="相手先">
       <label><input type="checkbox" id="rel_money"> 21.企業・団体より研究費を受け取る</label><input type="text" id="rel_money_text" placeholder="相手先">
-      <label><input type="checkbox" id="rel_lead_get"> 21.主任施設は研究費を受け取るが、静岡がんセンターは受け取らない</label><input type="text" id="rel_lead_get_text" placeholder="相手">
+      <label><input type="checkbox" id="rel_lead_get"> 21.主任施設は研究費を受け取るが、本研究機関は受け取らない</label><input type="text" id="rel_lead_get_text" placeholder="相手">
       <label><input type="checkbox" id="rel_other"> 21.関与する企業等はあるが、共同研究・受託研究として実施しない</label>
       <input type="text" id="rel_other_party" placeholder="相手先">
       <input type="text" id="rel_other_detail" placeholder="関与の具体的内容">
@@ -405,9 +405,9 @@ table.form.form-fill td.fill, table.form.form-fill th.fill{height:100%;}
       <label><input type="checkbox" id="joint_not_apply"> 22.申請しない</label>
       <label><input type="checkbox" id="joint_other_check"> 22.その他</label><input type="text" id="joint_other_text">
 
-      <label><input type="checkbox" id="ip_all_sc"> 23.静岡がんセンターにすべて帰属する</label>
-      <label><input type="checkbox" id="ip_part_sc"> 23.静岡がんセンターに一部帰属する</label>
-      <label><input type="checkbox" id="ip_not_sc"> 23.静岡がんセンターに帰属しない</label><input type="text" id="ip_not_sc_reason" placeholder="理由">
+      <label><input type="checkbox" id="ip_all_sc"> 23.本研究機関にすべて帰属する</label>
+      <label><input type="checkbox" id="ip_part_sc"> 23.本研究機関に一部帰属する</label>
+      <label><input type="checkbox" id="ip_not_sc"> 23.本研究機関に帰属しない</label><input type="text" id="ip_not_sc_reason" placeholder="理由">
 
       <h3>24.研究に関する情報公開の方法</h3>
       <label><input type="checkbox" id="pub_jrct"> 臨床研究等提出・公開システム（jRCT）</label>
@@ -415,7 +415,7 @@ table.form.form-fill td.fill, table.form.form-fill th.fill{height:100%;}
       <label><input type="checkbox" id="pub_umin"> 国立大学付属病院長会議（UMIN CTR）</label>
       <label><input type="checkbox" id="pub_japic"> 一般財団法人日本医薬情報センター（JapicCTI）</label>
       <label><input type="checkbox" id="pub_jmacct"> 公益社団法人日本医師会(JMACCT CTR)</label>
-      <label><input type="checkbox" id="pub_sc_hp"> 静岡がんセンターホームページ</label>
+      <label><input type="checkbox" id="pub_sc_hp"> 研究機関のウェブサイト</label>
       <label><input type="checkbox" id="pub_inhospital"> 院内掲示</label>
       <label><input type="checkbox" id="pub_other_check2"> その他</label>
       <input type="text" id="pub_other_text2">
@@ -454,9 +454,9 @@ table.form.form-fill td.fill, table.form.form-fill th.fill{height:100%;}
       <label><input type="checkbox" id="chk_scientific_principle"> 研究者等は、一般的に受け入れられた科学的原則に従い、科学的文献その他科学に関連する情報源及び十分な実験に基づいて、研究を実施すること。</label>
       <label><input type="checkbox" id="chk_publication_anonym"> 研究者等は、研究の結果を公表する場合には、被験者を特定できないように行うこと。</label>
       <label><input type="checkbox" id="chk_prior_irb"> 臨床研究の実施にあたっては、事前に研究者の所属する研究機関および実施医療機関の倫理審査委員会の承認を受けなければならない。</label>
-      <label><input type="checkbox" id="chk_specimen_no_out_dispose"> 【検体を静岡がんセンター敷地外へ持ち出さない研究の場合】検体（血液など）の保存管理者は、保存期間終了後、検体を確実に廃棄すること。</label>
-      <label><input type="checkbox" id="chk_not_banking"> 【検体を静岡がんセンター敷地外へ持ち出す研究（原則禁止）の場合】バンキングに相当するような研究ではないこと。</label>
-      <label><input type="checkbox" id="chk_mou_audit"> 「静岡がんセンターが将来、当該検体に関する監査あるいは問い合わせを行う場合は、相手側は真摯に応じる。」ことを覚書で締結。</label>
+      <label><input type="checkbox" id="chk_specimen_no_out_dispose"> 【検体を本研究機関敷地外へ持ち出さない研究の場合】検体（血液など）の保存管理者は、保存期間終了後、検体を確実に廃棄すること。</label>
+      <label><input type="checkbox" id="chk_not_banking"> 【検体を本研究機関敷地外へ持ち出す研究（原則禁止）の場合】バンキングに相当するような研究ではないこと。</label>
+      <label><input type="checkbox" id="chk_mou_audit"> 「本研究機関が将来、当該検体に関する監査あるいは問い合わせを行う場合は、相手側は真摯に応じる。」ことを覚書で締結。</label>
       <label><input type="checkbox" id="chk_specimen_dispose_report"> 研究実施責任者は、検体（血液など）を廃棄した場合は、ただちに検体廃棄報告書を研究機関の長へ提出すること。</label>
       <label><input type="checkbox" id="chk_annual_storage_report"> 【研究終了後も検体（血液など）を保存する場合】検体保管管理者は、検体が廃棄されるまで、毎年１回、検体保管状況報告書を研究機関の長へ提出すること。</label>
       <label><input type="checkbox" id="chk_pathology_clinical_use"> 【検体が返却される場合】病理標本等を一般臨床として利用する。</label>
@@ -511,7 +511,7 @@ function renderPreview(){
         <tr class="row-flex"><th>1.研究課題名</th><td>${esc(textOr('theme','未入力'))}<div class="tiny">必要なら秘密保持のための課題名を記載：${esc(textOr('secretTitle',''))}</div></td></tr>
         <tr class="row-flex"><th>2.研究組織の分類</th><td class="dense">${mark('org_single')} 単独施設による研究<br>${mark('org_lead')} 多施設共同研究の主任研究者<br>${mark('org_participate')} 多施設共同研究への参加（主任施設名：${esc(textOr('leadSite',''))}）<br>他施設の倫理委員会による承認証明書：${mark('approval_yes')}あり　${mark('approval_no')}なし<br>研究事務局の請負：${mark('office_yes')}あり　${mark('office_no')}なし<br>${mark('org_student')} 大学院の学生としての研究<br>□ その他（${esc(textOr('orgOther',''))}）</td></tr>
         <tr class="row-flex"><th>3.研究の分類・適応される指針等</th><td class="dense tiny">${mark('guide_life')} 人を対象とする生命科学・医学系研究<br>①侵襲　${mark('invasion_yes')}あり　${mark('invasion_no')}なし<br>「あり」の場合、${mark('minor_yes')}軽微　${mark('minor_no')}軽微でない<br>「軽微でない」場合、${mark('medical_over_no')}通常診療を超える医療行為なし　${mark('medical_over_yes')}通常診療を超える医療行為あり<br>②介入　${mark('intervention_yes')}あり　${mark('intervention_no')}なし<br>③人体から取得する試料を用いる　${mark('specimen_yes')}あり　${mark('specimen_no')}なし<br>「あり」の場合、${mark('biobank_yes')}バイオバンク室保存検体を使用する　${mark('biobank_no')}使用しない<br>□ 上記以外の研究（適応される倫理指針等：${esc(textOr('otherGuide',''))}）</td></tr>
-        <tr class="row-flex"><th>4.研究機関名・研究実施場所</th><td>${esc(textOr('place','静岡がんセンター'))}</td></tr>
+        <tr class="row-flex"><th>4.研究機関名・研究実施場所</th><td>${esc(textOr('place','未入力'))}</td></tr>
         <tr class="row-flex"><th>5.研究実施責任者氏名</th><td>${esc(textOr('responsibleName','未入力'))}</td></tr>
         <tr class="row-flex"><th class="fill">6.研究者氏名</th><td class="cell-lines fill">${nlHtml(esc(textOr('researchers','未入力')))}</td></tr>
       </tbody>
@@ -536,7 +536,7 @@ function renderPreview(){
     <table class="form form-fill a4-fit">
       <colgroup><col style="width:20%"><col style="width:80%"></colgroup>
       <tbody>
-        <tr class="row-flex"><th>13.検体(血液など)およびデータ(診療情報など)の保存・廃棄について</th><td class="dense fill">研究期間中<br>(1)保存の場所<span class="checkline">${mark('store_during_sc')} 静岡がんセンター内で保存する。</span><span class="checkline">${mark('store_during_collab')} 共同研究機関で保存する。</span><span class="checkline">${mark('store_during_both')} 静岡がんセンター内で保存し、かつ共同研究機関で保存する。</span><span class="checkline">${mark('store_during_registry')} 静岡がんセンター内で保存し、かつ学会登録</span>(2)保存管理責任者<span class="checkline">${mark('manager_sc')} ①静岡がんセンターの研究実施責任者</span><span class="checkline">${mark('manager_other')} ② ①以外の研究者が管理する</span><div class="tiny indent">所属：${esc(textOr('managerAff',''))}<br>職名：${esc(textOr('managerTitle',''))}<br>氏名：${esc(textOr('managerName',''))}</div>研究終了後<br>(3)保存期間<span class="checkline">${mark('save_blood')} 血液・組織等の保存（保存期間 ${esc(textOr('save_blood_until','年12月31日まで'))}）</span><span class="checkline">${mark('save_data')} データの保存（対応表を含む）（保存期間 ${esc(textOr('save_data_until','年12月31日まで'))}）</span><span class="checkline">${mark('save_other_check')} その他（ ${esc(textOr('save_other_text',''))} ）</span><br>(4)保存の場所と保存管理責任者<span class="checkline">${mark('after_place_sc')} 静岡がんセンター内で保存する。</span><div class="tiny indent">（場所： ${esc(textOr('after_place_sc_place',''))} ）<br>（所属・職名・氏名 ${esc(textOr('after_place_sc_person',''))} ）</div><span class="checkline">${mark('after_place_collab')} 共同研究機関で保存する。</span><div class="tiny indent">（場所： ${esc(textOr('after_place_collab_place',''))} ）<br>共同研究機関：（所属・職名・氏名 ${esc(textOr('after_place_collab_person1',''))} ）<br>静岡がんセンター：（所属・職名・氏名 ${esc(textOr('after_place_collab_person2',''))} ）</div>(5)廃棄方法<span class="checkline">${mark('dispose_sealed')} 密封容器に廃棄。</span><span class="checkline">${mark('dispose_burn')} 焼却処分。</span><span class="checkline">${mark('dispose_shred')} 紙はシュレッダー、電子データは完全消去。</span><span class="checkline">${mark('dispose_other_check')} その他（ ${esc(textOr('dispose_other_text',''))} ）</span></td></tr>
+        <tr class="row-flex"><th>13.検体(血液など)およびデータ(診療情報など)の保存・廃棄について</th><td class="dense fill">研究期間中<br>(1)保存の場所<span class="checkline">${mark('store_during_sc')} 本研究機関内で保存する。</span><span class="checkline">${mark('store_during_collab')} 共同研究機関で保存する。</span><span class="checkline">${mark('store_during_both')} 本研究機関内で保存し、かつ共同研究機関で保存する。</span><span class="checkline">${mark('store_during_registry')} 本研究機関内で保存し、かつ学会登録</span>(2)保存管理責任者<span class="checkline">${mark('manager_sc')} ①本研究機関の研究実施責任者</span><span class="checkline">${mark('manager_other')} ② ①以外の研究者が管理する</span><div class="tiny indent">所属：${esc(textOr('managerAff',''))}<br>職名：${esc(textOr('managerTitle',''))}<br>氏名：${esc(textOr('managerName',''))}</div>研究終了後<br>(3)保存期間<span class="checkline">${mark('save_blood')} 血液・組織等の保存（保存期間 ${esc(textOr('save_blood_until','年12月31日まで'))}）</span><span class="checkline">${mark('save_data')} データの保存（対応表を含む）（保存期間 ${esc(textOr('save_data_until','年12月31日まで'))}）</span><span class="checkline">${mark('save_other_check')} その他（ ${esc(textOr('save_other_text',''))} ）</span><br>(4)保存の場所と保存管理責任者<span class="checkline">${mark('after_place_sc')} 本研究機関内で保存する。</span><div class="tiny indent">（場所： ${esc(textOr('after_place_sc_place',''))} ）<br>（所属・職名・氏名 ${esc(textOr('after_place_sc_person',''))} ）</div><span class="checkline">${mark('after_place_collab')} 共同研究機関で保存する。</span><div class="tiny indent">（場所： ${esc(textOr('after_place_collab_place',''))} ）<br>共同研究機関：（所属・職名・氏名 ${esc(textOr('after_place_collab_person1',''))} ）<br>本研究機関：（所属・職名・氏名 ${esc(textOr('after_place_collab_person2',''))} ）</div>(5)廃棄方法<span class="checkline">${mark('dispose_sealed')} 密封容器に廃棄。</span><span class="checkline">${mark('dispose_burn')} 焼却処分。</span><span class="checkline">${mark('dispose_shred')} 紙はシュレッダー、電子データは完全消去。</span><span class="checkline">${mark('dispose_other_check')} その他（ ${esc(textOr('dispose_other_text',''))} ）</span></td></tr>
       </tbody>
     </table>
   `));
@@ -545,7 +545,7 @@ function renderPreview(){
     <table class="form form-fill a4-fit">
       <colgroup><col style="width:20%"><col style="width:80%"></colgroup>
       <tbody>
-        <tr class="row-flex"><th class="fill">14.個人情報の取扱い</th><td class="dense fill">(1)使用する個人情報の区分<div class="tiny">“使用する”は、情報を外部に出す場面を想定。</div><span class="checkline">${mark('pi_anonymous')} 匿名加工情報を使用。</span><div class="tiny indent">＊個人情報を復元することが出来る情報は、匿名加工情報の作成後は破棄</div><span class="checkline">${mark('pi_pseudo_ident_yes')} 仮名加工情報を使用。（情報取扱主体で個人識別性が「有」）</span><div class="tiny indent">${mark('pi_pseudo_keep_source')} 元となる個人情報を保有する場合。<br>${mark('pi_pseudo_keep_restore')} 元となる個人情報は保有しない、個人情報を復元できる情報を保有する場合。</div><span class="checkline">${mark('pi_pseudo_ident_no')} 仮名加工情報を使用。（情報取扱主体で個人識別性が「無」）</span><div class="tiny indent">＊元となる個人情報及び復元することが出来る情報は、保有しない。</div><span class="checkline">${mark('pi_related')} 個人関連情報を使用。（情報取扱主体で個人識別性が「無」）</span><div class="tiny indent">＊個人情報、仮名加工情報、匿名加工情報のいずれかにも該当しない生存する個人に関する情報。</div><span class="checkline">${mark('pi_personal')} 個人情報を使用。（情報取扱主体で個人識別性が「有」）</span><div class="tiny indent">${mark('pi_personal_keep_source')} 元となる個人情報を保有する場合。<br>${mark('pi_personal_keep_restore')} 元となる個人情報は保有しない、個人情報を復元できる情報を保有する場合。</div><div class="subblock">①加工情報について／具体的な加工の方法</div><div class="cell-lines">${nlHtml(esc(textOr('pi_process','未入力')))}</div><div class="subblock">個人情報管理者</div><span class="checkline">${mark('pi_manager_specimen')} 検体を伴う研究の場合：個人情報管理室長 ${esc(textOr('pi_manager_room_head','〇〇 〇〇'))}</span><span class="checkline">${mark('pi_manager_nonspecimen')} 検体を伴わない研究の場合</span><div class="tiny indent">所属：${esc(textOr('pi_manager_aff',''))}<br>職名：${esc(textOr('pi_manager_title',''))}<br>氏名：${esc(textOr('pi_manager_name','科部長が個人情報管理者'))}</div><div class="subblock">作成元個人情報の管理方法</div><span class="checkline">${mark('pi_store_server')} 電子カルテ系ファイルサーバ内のフォルダに保管する。</span><span class="checkline">${mark('pi_store_isolated')} 他と切り離されたコンピュータを使用し、外部記憶媒体に記録させ、その記憶媒体は鍵をかけて厳重に保管する。</span><span class="checkline">${mark('pi_store_room')} 個人情報管理室で管理する。</span><span class="checkline">${mark('pi_store_other_check')} その他（具体的に： ${esc(textOr('pi_store_other',''))} ）</span><div class="subblock">作成元個人情報の保管場所</div><span class="checkline">${mark('pi_place_sc')} 静岡がんセンター内（場所： ${esc(textOr('pi_place_sc_text',''))} ）</span><span class="checkline">${mark('pi_place_other_check')} その他（場所： ${esc(textOr('pi_place_other',''))} ）</span></td></tr>
+        <tr class="row-flex"><th class="fill">14.個人情報の取扱い</th><td class="dense fill">(1)使用する個人情報の区分<div class="tiny">“使用する”は、情報を外部に出す場面を想定。</div><span class="checkline">${mark('pi_anonymous')} 匿名加工情報を使用。</span><div class="tiny indent">＊個人情報を復元することが出来る情報は、匿名加工情報の作成後は破棄</div><span class="checkline">${mark('pi_pseudo_ident_yes')} 仮名加工情報を使用。（情報取扱主体で個人識別性が「有」）</span><div class="tiny indent">${mark('pi_pseudo_keep_source')} 元となる個人情報を保有する場合。<br>${mark('pi_pseudo_keep_restore')} 元となる個人情報は保有しない、個人情報を復元できる情報を保有する場合。</div><span class="checkline">${mark('pi_pseudo_ident_no')} 仮名加工情報を使用。（情報取扱主体で個人識別性が「無」）</span><div class="tiny indent">＊元となる個人情報及び復元することが出来る情報は、保有しない。</div><span class="checkline">${mark('pi_related')} 個人関連情報を使用。（情報取扱主体で個人識別性が「無」）</span><div class="tiny indent">＊個人情報、仮名加工情報、匿名加工情報のいずれかにも該当しない生存する個人に関する情報。</div><span class="checkline">${mark('pi_personal')} 個人情報を使用。（情報取扱主体で個人識別性が「有」）</span><div class="tiny indent">${mark('pi_personal_keep_source')} 元となる個人情報を保有する場合。<br>${mark('pi_personal_keep_restore')} 元となる個人情報は保有しない、個人情報を復元できる情報を保有する場合。</div><div class="subblock">①加工情報について／具体的な加工の方法</div><div class="cell-lines">${nlHtml(esc(textOr('pi_process','未入力')))}</div><div class="subblock">個人情報管理者</div><span class="checkline">${mark('pi_manager_specimen')} 検体を伴う研究の場合：個人情報管理室長 ${esc(textOr('pi_manager_room_head','〇〇 〇〇'))}</span><span class="checkline">${mark('pi_manager_nonspecimen')} 検体を伴わない研究の場合</span><div class="tiny indent">所属：${esc(textOr('pi_manager_aff',''))}<br>職名：${esc(textOr('pi_manager_title',''))}<br>氏名：${esc(textOr('pi_manager_name','科部長が個人情報管理者'))}</div><div class="subblock">作成元個人情報の管理方法</div><span class="checkline">${mark('pi_store_server')} 電子カルテ系ファイルサーバ内のフォルダに保管する。</span><span class="checkline">${mark('pi_store_isolated')} 他と切り離されたコンピュータを使用し、外部記憶媒体に記録させ、その記憶媒体は鍵をかけて厳重に保管する。</span><span class="checkline">${mark('pi_store_room')} 個人情報管理室で管理する。</span><span class="checkline">${mark('pi_store_other_check')} その他（具体的に： ${esc(textOr('pi_store_other',''))} ）</span><div class="subblock">作成元個人情報の保管場所</div><span class="checkline">${mark('pi_place_sc')} 本研究機関内（場所： ${esc(textOr('pi_place_sc_text',''))} ）</span><span class="checkline">${mark('pi_place_other_check')} その他（場所： ${esc(textOr('pi_place_other',''))} ）</span></td></tr>
       </tbody>
     </table>
   `));
@@ -585,9 +585,9 @@ function renderPreview(){
       <tbody>
         <tr class="row-flex"><th>19.研究対象者等の経済的負担又は謝礼</th><td class="dense"><span class="checkline">${mark('burden_yes')} 経済的負担あり（その内容： ${esc(textOr('burden_text',''))} ）</span><span class="checkline">${mark('reward_yes')} 謝礼あり（その内容： ${esc(textOr('reward_text',''))} ）</span><span class="checkline">${mark('burden_reward_none')} なし</span></td></tr>
         <tr class="row-flex"><th>20.研究に係る資金源</th><td class="dense"><span class="checkline">${mark('fund_pref')} 県費（各診療科研究費を含む）</span><span class="checkline">${mark('fund_public')} 省庁等の公的研究費（具体的に： ${esc(textOr('fund_public_text',''))} ）</span><span class="checkline">${mark('fund_joint')} 共同研究経費・受託研究経費</span><span class="checkline">${mark('fund_private')} 私費</span><span class="checkline">${mark('fund_not_need')} 研究費はとくに必要としない。</span><span class="checkline">${mark('fund_other_check')} その他（具体的に： ${esc(textOr('fund_other_text',''))} ）</span></td></tr>
-        <tr class="row-flex"><th>21.本研究と企業・団体との関わり</th><td class="dense"><span class="checkline">${mark('rel_none')} 本研究に企業等は関与しない。</span><span class="checkline">${mark('rel_ip_share')} 企業・団体と知財を共有する（相手先： ${esc(textOr('rel_ip_share_text',''))} ）</span><span class="checkline">${mark('rel_money')} 企業・団体より研究費を受け取る（相手先： ${esc(textOr('rel_money_text',''))} ）</span><span class="checkline">${mark('rel_lead_get')} 主任施設は研究費を受け取るが、静岡がんセンターは受け取らない（相手 ${esc(textOr('rel_lead_get_text',''))} ）</span><span class="checkline">${mark('rel_other')} 関与する企業等はあるが、共同研究・受託研究として実施しない。</span><div class="tiny indent">（相手先： ${esc(textOr('rel_other_party',''))} ）<br>（関与の具体的内容： ${esc(textOr('rel_other_detail',''))} ）</div></td></tr>
+        <tr class="row-flex"><th>21.本研究と企業・団体との関わり</th><td class="dense"><span class="checkline">${mark('rel_none')} 本研究に企業等は関与しない。</span><span class="checkline">${mark('rel_ip_share')} 企業・団体と知財を共有する（相手先： ${esc(textOr('rel_ip_share_text',''))} ）</span><span class="checkline">${mark('rel_money')} 企業・団体より研究費を受け取る（相手先： ${esc(textOr('rel_money_text',''))} ）</span><span class="checkline">${mark('rel_lead_get')} 主任施設は研究費を受け取るが、本研究機関は受け取らない（相手 ${esc(textOr('rel_lead_get_text',''))} ）</span><span class="checkline">${mark('rel_other')} 関与する企業等はあるが、共同研究・受託研究として実施しない。</span><div class="tiny indent">（相手先： ${esc(textOr('rel_other_party',''))} ）<br>（関与の具体的内容： ${esc(textOr('rel_other_detail',''))} ）</div></td></tr>
         <tr class="row-flex"><th>22.共同・受託研究審査委員会</th><td class="dense"><span class="checkline">${mark('joint_approved')} 承認済み</span><span class="checkline">${mark('joint_applying')} 申請中</span><span class="checkline">${mark('joint_not_yet')} 申請未</span><span class="checkline">${mark('joint_not_apply')} 申請しない</span><span class="checkline">${mark('joint_other_check')} その他（ ${esc(textOr('joint_other_text',''))} ）</span></td></tr>
-        <tr class="row-flex"><th class="fill">23.知的財産権の帰属</th><td class="dense fill"><span class="checkline">${mark('ip_all_sc')} 静岡がんセンターにすべて帰属する。</span><span class="checkline">${mark('ip_part_sc')} 静岡がんセンターに一部帰属する。</span><span class="checkline">${mark('ip_not_sc')} 静岡がんセンターに帰属しない。（理由： ${esc(textOr('ip_not_sc_reason',''))} ）</span></td></tr>
+        <tr class="row-flex"><th class="fill">23.知的財産権の帰属</th><td class="dense fill"><span class="checkline">${mark('ip_all_sc')} 本研究機関にすべて帰属する。</span><span class="checkline">${mark('ip_part_sc')} 本研究機関に一部帰属する。</span><span class="checkline">${mark('ip_not_sc')} 本研究機関に帰属しない。（理由： ${esc(textOr('ip_not_sc_reason',''))} ）</span></td></tr>
       </tbody>
     </table>
   `));
@@ -596,7 +596,7 @@ function renderPreview(){
     <table class="form form-fill a4-fit">
       <colgroup><col style="width:20%"><col style="width:80%"></colgroup>
       <tbody>
-        <tr class="row-flex"><th>24.研究に関する情報公開の方法</th><td class="dense tiny"><span class="checkline">${mark('pub_jrct')} 臨床研究等提出・公開システム（jRCT）</span><div class="indent">法（介入を行う場合は、jRCT,UMINのいずれかに必ず登録すること）</div><span class="checkline">${mark('pub_umin')} 国立大学付属病院長会議（UMIN CTR）</span><span class="checkline">${mark('pub_japic')} 一般財団法人日本医薬情報センター（JapicCTI）</span><span class="checkline">${mark('pub_jmacct')} 公益社団法人日本医師会(JMACCT CTR)</span><span class="checkline">${mark('pub_sc_hp')} 静岡がんセンターホームページ</span><span class="checkline">${mark('pub_inhospital')} 院内掲示</span><span class="checkline">${mark('pub_other_check2')} その他（${esc(textOr('pub_other_text2',''))}）</span></td></tr>
+        <tr class="row-flex"><th>24.研究に関する情報公開の方法</th><td class="dense tiny"><span class="checkline">${mark('pub_jrct')} 臨床研究等提出・公開システム（jRCT）</span><div class="indent">法（介入を行う場合は、jRCT,UMINのいずれかに必ず登録すること）</div><span class="checkline">${mark('pub_umin')} 国立大学付属病院長会議（UMIN CTR）</span><span class="checkline">${mark('pub_japic')} 一般財団法人日本医薬情報センター（JapicCTI）</span><span class="checkline">${mark('pub_jmacct')} 公益社団法人日本医師会(JMACCT CTR)</span><span class="checkline">${mark('pub_sc_hp')} 研究機関のウェブサイト</span><span class="checkline">${mark('pub_inhospital')} 院内掲示</span><span class="checkline">${mark('pub_other_check2')} その他（${esc(textOr('pub_other_text2',''))}）</span></td></tr>
         <tr class="row-flex"><th>25.研究対象者等及びその関係者からの相談等への対応</th><td class="cell-lines tiny">※相談窓口となる者の氏名などを記載<br>${nlHtml(esc(textOr('consultation','')))}</td></tr>
         <tr class="row-flex"><th>26.研究に関する業務の一部を委託する場合</th><td class="dense tiny">業務委託： ${mark('outsource_yes')}あり　${mark('outsource_no')}なし<div class="subblock">① 委託業務内容</div><div class="cell-lines">${nlHtml(esc(textOr('outsource_content','')))}</div><div class="subblock">② 委託先の監督方法</div><div class="cell-lines">${nlHtml(esc(textOr('outsource_supervision','')))}</div></td></tr>
         <tr class="row-flex"><th class="fill">27.将来の研究利用・他機関提供の可能性</th><td class="dense tiny fill">将来の研究のために用いられる可能性 ${mark('future_use_yes')}あり　${mark('future_use_no')}なし<div class="subblock">「あり」の場合、現時点で想定される内容</div><div class="cell-lines">${nlHtml(esc(textOr('future_use_detail','')))}</div>他の研究機関に提供する可能性 ${mark('future_provide_yes')}あり　${mark('future_provide_no')}なし<div class="subblock">「あり」の場合、現時点で想定される内容</div><div class="cell-lines">${nlHtml(esc(textOr('future_provide_detail','')))}</div></td></tr>
@@ -623,7 +623,6 @@ function renderPreview(){
 function clearFormAll(){
   document.querySelectorAll('input, textarea, select').forEach(el=>{
     if(el.type === 'checkbox') el.checked = false;
-    else if(el.id === 'place') el.value = '静岡がんセンター';
     else if(el.id === 'pageInfo') el.value = '';
     else el.value = '';
   });

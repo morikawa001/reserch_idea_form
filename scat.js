@@ -109,6 +109,34 @@ const ScatNav = (() => {
     };
   }
 
+  function reportData() {
+    const latest = state.consultations.at(-1);
+    const ethics = state.ethics;
+    return {
+      theme: el('theme').value.trim(),
+      currentStage: stageTitle(state.currentStage),
+      goal: stageTitle(state.goal),
+      question: state.question,
+      nextAction: latest?.action,
+      followUp: latest?.followUp,
+      stages: state.stages.map((record, index) => ({
+        ...record,
+        number: index + 1,
+        title: stageTitle(index + 1),
+        progressLabel: PROGRESS[record.progress],
+        targetSource: BACKPLAN[record.targetDateAnchor]?.label
+      })),
+      ethics: {
+        ...ethics,
+        meetingStatus: REVIEW_STATUS[ethics.meetingStatus],
+        deadlineStatus: REVIEW_STATUS[ethics.deadlineStatus],
+        approval: APPROVAL_STATUS[ethics.approval],
+        permission: PERMISSION_STATUS[ethics.permission]
+      },
+      consultations: state.consultations
+    };
+  }
+
   function snapshot() {
     return state;
   }
@@ -688,5 +716,5 @@ const ScatNav = (() => {
     });
   }
 
-  return { init, restore, snapshot, fromCsv, csvColumns, showStage, showTools, showStatus, syncTheme, hasWorkingData };
+  return { init, restore, snapshot, reportData, fromCsv, csvColumns, showStage, showTools, showStatus, syncTheme, hasWorkingData };
 })();

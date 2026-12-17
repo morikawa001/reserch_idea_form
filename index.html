@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SCAT研究支援ナビ｜静岡がんセンター</title>
+  <title>SCAT研究支援ナビ</title>
   <link rel="icon" type="image/png" href="SCAT_Logo.png">
   <link rel="stylesheet" href="scat-brand.css">
   <link rel="stylesheet" href="style.css">
@@ -16,13 +16,13 @@
   <span class="scat-logo"><img src="SCAT_Logo.png" width="1024" height="1024" alt="SCAT 静岡がん支持医療研究会"></span>
   <div class="scat-header-copy">
     <h1>SCAT研究支援ナビ</h1>
-    <p>静岡県立静岡がんセンター 臨床研究支援センター</p>
   </div>
   <div class="header-actions">
     <span class="user-chip" id="paperUser"></span>
-    <div class="scat-csv-actions" role="group" aria-label="CSVファイルの保存と読み込み">
+    <div class="scat-csv-actions" role="group" aria-label="ファイルの出力と読み込み">
       <button type="button" class="paper-csv paper-csv-export" onclick="downloadCSV()"><span aria-hidden="true">↓</span> CSV出力</button>
       <button type="button" class="paper-csv" onclick="openCsvPicker()"><span aria-hidden="true">↑</span> CSV読込</button>
+      <button type="button" class="paper-csv scat-report-open" id="scat-report-open">レポート出力</button>
     </div>
     <a class="paper-logout" href="#" onclick="ResearchAuth.logout();return false;">ログアウト</a>
   </div>
@@ -251,7 +251,7 @@
       <input type="text" id="subjects" placeholder="例：当院入院中の成人消化器がん術後患者" />
 
       <label class="field-label">研究対象施設・部署</label>
-      <input type="text" id="setting" placeholder="例：静岡がんセンター 外科病棟・ICU" />
+      <input type="text" id="setting" placeholder="例：外科病棟・ICU" />
     </div>
 
     <div class="card">
@@ -1020,6 +1020,51 @@
   </div>
 
   </div><!-- /scat-tools -->
+
+  <section class="scat-report" id="scat-report" aria-labelledby="scat-report-title" hidden>
+    <div class="scat-report-controls">
+      <div class="scat-report-actions">
+        <button type="button" class="btn btn-secondary" id="scat-report-back">← 元の画面に戻る</button>
+        <button type="button" class="btn btn-primary" id="scat-report-print">印刷 / PDF保存</button>
+      </div>
+      <fieldset id="scat-report-options" aria-describedby="scat-report-help">
+        <legend>出力する項目</legend>
+        <label><input type="checkbox" value="overview" checked> 研究概要</label>
+        <label><input type="checkbox" value="schedule" checked> 日程・進捗</label>
+        <label><input type="checkbox" value="ethics" checked> 倫理審査・院内実施手続き</label>
+        <label><input type="checkbox" value="consultations" checked> 相談記録</label>
+      </fieldset>
+      <p class="scat-note" id="scat-report-help">PDFにする場合は、印刷画面で「PDFとして保存」を選んでください。</p>
+      <p class="scat-note" id="scat-report-empty" role="status" hidden>出力する項目を1つ以上選んでください。</p>
+    </div>
+
+    <div class="scat-report-heading">
+      <div>
+        <h2 id="scat-report-title" tabindex="-1">SCAT研究支援レポート</h2>
+        <p id="scat-report-theme"></p>
+      </div>
+      <p class="scat-report-date">出力日 <span id="scat-report-date"></span></p>
+    </div>
+    <section class="scat-report-part" id="scat-report-overview" aria-labelledby="scat-report-overview-title">
+      <h3 id="scat-report-overview-title">研究概要</h3>
+      <dl class="scat-report-details" id="scat-report-overview-details"></dl>
+    </section>
+    <section class="scat-report-part" id="scat-report-schedule" aria-labelledby="scat-report-schedule-title">
+      <h3 id="scat-report-schedule-title">日程・進捗</h3>
+      <table class="scat-report-schedule">
+        <thead><tr><th scope="col">ステップ</th><th scope="col">進捗</th><th scope="col">目標日</th><th scope="col">実績日</th></tr></thead>
+        <tbody id="scat-report-schedule-rows"></tbody>
+      </table>
+    </section>
+    <section class="scat-report-part" id="scat-report-ethics" aria-labelledby="scat-report-ethics-title">
+      <h3 id="scat-report-ethics-title">倫理審査・院内実施手続き</h3>
+      <dl class="scat-report-details" id="scat-report-ethics-details"></dl>
+    </section>
+    <section class="scat-report-part" id="scat-report-consultations" aria-labelledby="scat-report-consultations-title">
+      <h3 id="scat-report-consultations-title">相談記録</h3>
+      <div id="scat-report-consultation-groups"></div>
+    </section>
+  </section>
 </main>
 
 <!-- ===== 終了画面 ===== -->
@@ -1039,5 +1084,6 @@
 
 <script src="scat.js"></script>
 <script src="app.js"></script>
+<script src="scat-report.js"></script>
 </body>
 </html>

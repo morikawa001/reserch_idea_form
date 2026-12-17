@@ -154,14 +154,6 @@
 }
 .scat-login-submit:hover { background: var(--brand-accent-dark); }
 .scat-login-submit:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
-.scat-login-footer {
-  margin-top: 24px;
-  padding-top: 12px;
-  border-top: 1px solid var(--brand-border);
-  color: var(--brand-muted);
-  font-size: .75rem;
-  line-height: 1.55;
-}
 
 /* 帳票の操作画面。用紙内の書体と罫線は各様式の定義を使用する */
 .scat-form-page {

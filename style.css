@@ -40,12 +40,6 @@ header.scat-masthead {
   line-height: 1.3;
   letter-spacing: .025em;
 }
-.scat-masthead p {
-  font-size: .76rem;
-  color: #ededed;
-  margin-top: 4px;
-  letter-spacing: .03em;
-}
 .scat-masthead .header-actions {
   margin-left: auto;
   display: flex;
@@ -1146,3 +1140,103 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
 .scat-brushup-options { border: 0; margin: 18px 0 0; min-inline-size: 0; }
 .scat-brushup-options legend { font-size: .9rem; font-weight: 700; color: var(--brand-charcoal); }
 .scat-brushup-actions { margin-top: 12px; }
+
+/* SCAT研究支援レポートのプレビューと印刷 */
+.scat-report-active :is(.scat-csv-actions, #scat-status) { display: none; }
+.scat-report-open { border-color: var(--brand-gold); background: #fff2cc; }
+.scat-report { max-width: 940px; margin: 0 auto; }
+.scat-report-controls {
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fffaf5;
+}
+.scat-report-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.scat-report-controls fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  margin: 13px 0 5px;
+  border: none;
+}
+.scat-report-controls legend { font-size: .9rem; font-weight: 700; margin-bottom: 4px; }
+.scat-report-controls label { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; }
+.scat-report-controls input { accent-color: var(--primary); }
+.scat-report-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 0 0 10px;
+  border-bottom: 2px solid var(--text);
+}
+.scat-report-heading h2 { font-size: 1.45em; }
+#scat-report-theme { margin-top: 3px; font-weight: 700; overflow-wrap: anywhere; }
+.scat-report-date { color: var(--text-sub); font-size: .85em; }
+.scat-report-part { margin-top: 16px; }
+.scat-report-part h3 {
+  margin-bottom: 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.04em;
+}
+.scat-report-details > div {
+  display: grid;
+  grid-template-columns: minmax(7.5em, 24%) minmax(0, 1fr);
+  gap: 6px 10px;
+  padding: 5px 0;
+}
+.scat-report-details dt { font-weight: 700; }
+.scat-report-details dd { white-space: pre-wrap; overflow-wrap: anywhere; }
+.scat-report-schedule { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.scat-report-schedule :is(th, td) {
+  border: 1px solid var(--border);
+  padding: 5px 7px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.scat-report-schedule thead { background: var(--primary-light); }
+.scat-report-schedule th:first-child { width: 35%; }
+.scat-report-schedule thead th:nth-child(2) { width: 16%; }
+.scat-report-schedule small { display: block; font-size: .82em; }
+.scat-report-consultation-group h4 { font-size: .96em; margin: 8px 0 4px; }
+.scat-report-consultation {
+  margin-bottom: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--scat-consultation-bg);
+}
+@media (max-width: 720px) {
+  .scat-report-open { grid-column: 1 / -1; }
+}
+@media (max-width: 460px) {
+  .scat-report-heading h2 { font-size: 1.24em; }
+  .scat-report-details { font-size: .89rem; }
+  .scat-report-schedule { font-size: .8rem; }
+  .scat-report-schedule :is(th, td) { padding: 4px 3px; }
+}
+@page scat-report {
+  size: A4;
+  margin: 13mm;
+  @bottom-right { content: counter(page) " / " counter(pages); color: #555; font-size: 9pt; }
+}
+@media print {
+  .scat-report-active .scat-main { padding: 0; max-width: none; }
+  .scat-report-controls, .scat-report-active .end-screen { display: none !important; }
+  .scat-report {
+    page: scat-report;
+    margin: 0;
+    max-width: none;
+    color: #111;
+    font-size: 10pt;
+    line-height: 1.45;
+  }
+  .scat-report-heading, .scat-report-consultation, .scat-report tr { break-inside: avoid; }
+  .scat-report :focus { outline: none; }
+  .scat-report :is(h3, h4), .scat-report thead { break-after: avoid; }
+  .scat-report-part { margin-top: 9pt; }
+  .scat-report-consultation { border-left-color: var(--border); }
+}
