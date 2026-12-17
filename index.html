@@ -145,6 +145,16 @@
           </label>
           <label class="scat-field"><span id="scat-target-label">目標日（予定）</span><input type="date" name="targetDate" aria-describedby="scat-target-hint scat-target-source"><small class="scat-hint" id="scat-target-hint">このステップを終えたい日</small><small class="scat-target-source" id="scat-target-source" hidden></small></label>
         </div>
+        <fieldset class="scat-stage-period" id="scat-stage-period" hidden disabled>
+          <legend id="scat-period-title"></legend>
+          <p class="scat-note" id="scat-period-order"></p>
+          <div class="scat-fields">
+            <label class="scat-field">開始日 <input type="date" name="periodStart"></label>
+            <label class="scat-field">終了日 <input type="date" name="periodEnd" aria-describedby="scat-period-result"></label>
+          </div>
+          <output id="scat-period-result" aria-live="polite"></output>
+          <p class="scat-hint">開始日・終了日を含めて日数を計算します。月数は30日を1か月とした目安です。</p>
+        </fieldset>
         <div id="scat-schedule-settings" class="scat-backplan" hidden>
           <p class="scat-note" id="scat-schedule-summary"></p>
           <p class="scat-note">手入力した目標日、実績日、完了済みステップの日程は保持します。</p>
@@ -163,7 +173,7 @@
           </label>
           <p id="scat-plan-result" aria-live="polite"></p>
         </details>
-        <button type="submit" class="btn btn-secondary">目標日・進捗を保存</button>
+        <button type="submit" class="btn btn-secondary">日程・進捗を保存</button>
       </form>
 
       <form class="scat-stage-section" id="scat-ethics-form" hidden>

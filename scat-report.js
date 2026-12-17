@@ -36,6 +36,11 @@
       if (stage.number === 3 && ethics.meetingDate) {
         target.append(element('small', '審査予定日 ' + ethics.meetingDate + '（' + (ethics.meetingStatus || '未確認') + '）'));
       }
+      if (stage.periodLabel && (stage.periodStart || stage.periodEnd)) {
+        const range = (stage.periodStart || '未定') + ' ～ ' + (stage.periodEnd || '未定');
+        target.append(element('small', stage.periodLabel + ' ' + range));
+        if (stage.periodDuration) target.append(element('small', stage.periodDuration));
+      }
       row.append(title, element('td', stage.progressLabel || '未入力'), target, element('td', stage.actualDate || '未入力'));
       return row;
     });

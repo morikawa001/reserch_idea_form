@@ -1290,3 +1290,7 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
   .scat-workflow-nav ol { grid-template-columns: minmax(0, 1fr); gap: 5px; }
   .scat-workflow-nav a { grid-template-columns: auto minmax(0, 1fr); padding: 7px 9px; }
 }
+
+.scat-stage-period { min-inline-size: 0; margin: 12px 0; padding: 8px 12px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
+.scat-stage-period legend { padding: 0 5px; color: var(--primary); font-weight: 700; }
+#scat-period-result { display: block; margin-bottom: 3px; font-weight: 700; }

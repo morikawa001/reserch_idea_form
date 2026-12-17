@@ -19,6 +19,7 @@ const ScatNav = (() => {
     2: '研究種別の確認', 3: '症例数計算', 4: '統計解析計画',
     5: '先行研究', 6: '必要書類', 8: 'ブラッシュアップ'
   };
+  const PERIOD_NAMES = { 4: "データ収集期間", 5: "データ解析期間" };
   const PROGRESS = { todo: '未着手', doing: '対応中', waiting: '確認待ち', done: '完了' };
   const ETHICS_COLUMNS = {
     meetingStatus: '審査予定日の確認', deadlineDate: '提出期限', deadlineStatus: '提出期限の確認',
@@ -70,6 +71,10 @@ const ScatNav = (() => {
       actualDate: date(source?.actualDate),
       preparationDays: /^\d+$/.test(days) && Number(days) <= 36500 ? days : ''
     };
+    if (PERIOD_NAMES[stage]) {
+      record.periodStart = date(source?.periodStart);
+      record.periodEnd = date(source?.periodEnd);
+    }
     const anchor = source?.targetDateAnchor;
     if (targetDate && anchor === 3 && stage < 3) record.targetDateAnchor = anchor;
 
@@ -124,7 +129,9 @@ const ScatNav = (() => {
         number: index + 1,
         title: stageTitle(index + 1),
         progressLabel: PROGRESS[record.progress],
-        targetSource: BACKPLAN[record.targetDateAnchor]?.label
+        targetSource: BACKPLAN[record.targetDateAnchor]?.label,
+        periodLabel: PERIOD_NAMES[index + 1],
+        periodDuration: periodDuration(record.periodStart, record.periodEnd)
       })),
       ethics: {
         ...ethics,
@@ -534,6 +541,39 @@ const ScatNav = (() => {
       : '実績日未入力';
   }
 
+  function periodDuration(start, end) {
+    if (!start || !end || start > end) return '';
+    const days = (Date.parse(end + 'T00:00:00Z') - Date.parse(start + 'T00:00:00Z')) / 86400000 + 1;
+    return days + '日間（約' + new Intl.NumberFormat('ja-JP', { maximumFractionDigits: 2 }).format(days / 30) + 'か月）';
+  }
+
+  function renderStagePeriod(form) {
+    const name = PERIOD_NAMES[viewedStage];
+    const fields = el('scat-stage-period');
+    fields.hidden = !name;
+    fields.disabled = !name;
+    if (!name) return;
+
+    el('scat-period-title').textContent = name;
+    const start = field(form, 'periodStart');
+    const end = field(form, 'periodEnd');
+    const reversed = Boolean(start.value && end.value && start.value > end.value);
+    const error = reversed ? '終了日は開始日以降を入力してください。' : '';
+    end.setCustomValidity(error);
+    el('scat-period-result').textContent = error || periodDuration(start.value, end.value)
+      || '開始日と終了日を入力すると期間を表示します。';
+
+    const collectionEnd = state.stages[4 - 1].periodEnd;
+    const guidance = el('scat-period-order');
+    guidance.textContent = viewedStage === 4
+      ? '収集期間を決めたら、次のステップで解析期間を設定します。'
+      : collectionEnd
+        ? 'データ収集の終了日：' + collectionEnd + (start.value && start.value <= collectionEnd
+          ? '。解析開始日が収集終了日以前です。日程を確認してください。'
+          : '。収集終了後の解析期間を設定します。')
+        : 'ステップ4で収集の終了日を決めてから、解析期間を設定します。';
+  }
+
   function completeStage() {
     const stage = viewedStage;
     const form = getForm('stage');
@@ -600,6 +640,7 @@ const ScatNav = (() => {
 
     const stageForm = getForm('stage');
     setFields(stageForm, state.stages[viewedStage - 1]);
+    renderStagePeriod(stageForm);
     el('scat-completion-status').hidden = true;
     renderStageWorkflow();
     stageForm.querySelector('.scat-plan').open = state.stages[viewedStage - 1].preparationDays !== '';
@@ -634,7 +675,9 @@ const ScatNav = (() => {
   }
 
   function saveStage(form, announce = false) {
-    if (!viewedStage || !form.checkValidity()) return;
+    if (!viewedStage) return;
+    renderStagePeriod(form);
+    if (!form.checkValidity()) return;
     const input = readForm(form);
     const previous = state.stages[viewedStage - 1];
     const leadDays = Object.fromEntries(Object.keys(BACKPLAN[viewedStage]?.days || {})
