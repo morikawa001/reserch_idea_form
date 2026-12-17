@@ -1,0 +1,483 @@
+// 研究ステップ、相談履歴、審査・実施手続きの管理
+const ScatNav = (() => {
+  'use strict';
+
+  const STAGES = [
+    { title: '臨床疑問からテーマ決定', advice: '特に歓迎', tools: [1, 5] },
+    { title: '研究計画書・様式5の作成', advice: '相談推奨', tools: [1, 2, 3, 4, 5, 6, 8], form5: true },
+    { title: '倫理審査', advice: '審査予定日を記録・相談推奨', tools: [2, 6] },
+    { title: 'データ収集', advice: '相談可', tools: [1, 4] },
+    { title: 'データ解析', advice: '相談推奨', tools: [3, 4, 5, 8] },
+    { title: '学会発表', advice: '予演歓迎', tools: [5, 8] },
+    { title: '論文化', advice: '相談可', tools: [5, 8] },
+    { title: '臨床実装', advice: '次の研究へ', tools: [1, 5] }
+  ];
+  const TOOL_LABELS = {
+    1: '研究の基本情報', 2: '研究種別の確認', 3: '症例数計算', 4: '統計解析計画',
+    5: '先行研究', 6: '必要書類', 8: 'ブラッシュアップ'
+  };
+  const PROGRESS = { todo: '未着手', doing: '対応中', waiting: '確認待ち', done: '完了' };
+  const ETHICS_COLUMNS = {
+    meetingStatus: '審査予定日の確認', deadlineDate: '提出期限', deadlineStatus: '提出期限の確認',
+    approval: '倫理審査承認', approvalDate: '倫理審査承認日',
+    permission: '院内実施許可', permissionDate: '院内実施許可日'
+  };
+  const REVIEW_STATUS = { confirmed: '確認済み' };
+  const APPROVAL_STATUS = { pending: '手続き中', done: '承認済み' };
+  const PERMISSION_STATUS = { pending: '手続き中', done: '許可済み' };
+  const ETHICS_STATUS_LABELS = {
+    meetingStatus: REVIEW_STATUS, deadlineStatus: REVIEW_STATUS, approval: APPROVAL_STATUS, permission: PERMISSION_STATUS
+  };
+  let state;
+  let viewedStage = null;
+  let editingConsultation = null;
+  const consultationDrafts = new Map();
+
+  const el = id => document.getElementById(id);
+  const field = (form, name) => form.elements.namedItem(name);
+  const getForm = name => el('scat-' + name + '-form');
+  const readForm = form => Object.fromEntries(new FormData(form));
+  const stageTitle = number => STAGES[number - 1]?.title || '';
+  const knownStage = value => {
+    if (typeof value !== 'number' && typeof value !== 'string') return null;
+    const number = Number(value);
+    return Number.isInteger(number) && Boolean(stageTitle(number)) ? number : null;
+  };
+  const stageFromTitle = title => knownStage(STAGES.findIndex(stage => stage.title === title) + 1);
+  const knownGoal = value => {
+    const stage = knownStage(value);
+    return stage >= 6 ? stage : null;
+  };
+  const text = value => typeof value === 'string' ? value : '';
+  const choice = (value, choices) => typeof value === 'string' && Object.hasOwn(choices, value) ? value : '';
+
+  function date(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
+    const parsed = new Date(value + 'T00:00:00Z');
+    return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : '';
+  }
+
+  function cleanStage(source) {
+    const days = text(source?.preparationDays);
+    return {
+      progress: choice(source?.progress, PROGRESS),
+      targetDate: date(source?.targetDate),
+      actualDate: date(source?.actualDate),
+      preparationDays: /^\d+$/.test(days) && Number(days) <= 36500 ? days : ''
+    };
+  }
+
+  function cleanEthics(source) {
+    const meetingDate = date(source?.meetingDate);
+    const deadlineDate = date(source?.deadlineDate);
+    return {
+      meetingDate,
+      meetingStatus: meetingDate ? choice(source?.meetingStatus, REVIEW_STATUS) : '',
+      deadlineDate,
+      deadlineStatus: deadlineDate ? choice(source?.deadlineStatus, REVIEW_STATUS) : '',
+      approval: choice(source?.approval, APPROVAL_STATUS),
+      approvalDate: date(source?.approvalDate),
+      permission: choice(source?.permission, PERMISSION_STATUS),
+      permissionDate: date(source?.permissionDate)
+    };
+  }
+
+  function cleanConsultation(source) {
+    return {
+      stage: knownStage(source?.stage),
+      date: date(source?.date),
+      content: text(source?.content).trim(),
+      action: text(source?.action).trim(),
+      followUp: date(source?.followUp)
+    };
+  }
+
+  function snapshot() {
+    return state;
+  }
+
+  function readCsvList(cells, column) {
+    const value = cells.get(column);
+    if (!value) return [];
+    try {
+      const entries = JSON.parse(value);
+      if (Array.isArray(entries)) return entries;
+    } catch {
+      // 列名を添えて、どの形式が不正かを画面に表示する
+    }
+    throw new Error(column + 'の形式が正しくありません。');
+  }
+
+  // 一研究一行を維持し、各段階と相談履歴は配列で保存する
+  function fromCsv(cells) {
+    const ethics = { meetingDate: cells.get('倫理委員会開催日') };
+    Object.entries(ETHICS_COLUMNS).forEach(([key, column]) => {
+      const value = cells.get(column);
+      const labels = ETHICS_STATUS_LABELS[key];
+      ethics[key] = labels ? Object.keys(labels).find(code => labels[code] === value) : value;
+    });
+    return {
+      currentStage: stageFromTitle(cells.get('SCAT 現在のステップ')),
+      goal: stageFromTitle(cells.get('SCAT 目標到達地点')),
+      question: cells.get('SCAT いま相談したいこと'),
+      stages: readCsvList(cells, 'SCAT ステップ記録'),
+      consultations: readCsvList(cells, 'SCAT 相談履歴'),
+      ethics
+    };
+  }
+
+  function csvColumns() {
+    const row = {
+      'SCAT 現在のステップ': stageTitle(state.currentStage),
+      'SCAT 目標到達地点': stageTitle(state.goal),
+      'SCAT いま相談したいこと': state.question,
+      'SCAT ステップ記録': JSON.stringify(state.stages),
+      'SCAT 相談履歴': JSON.stringify(state.consultations)
+    };
+    Object.entries(ETHICS_COLUMNS).forEach(([key, column]) => {
+      const value = state.ethics[key];
+      const labels = ETHICS_STATUS_LABELS[key];
+      row[column] = labels ? (labels[value] || '') : value;
+    });
+    return row;
+  }
+
+  function setFields(form, values) {
+    for (const input of form.elements) {
+      if (input.name) {
+        input.setCustomValidity('');
+        input.value = values[input.name] ?? '';
+      }
+    }
+  }
+
+  function restore(data, previousMeetingDate = '') {
+    const stages = Array.isArray(data?.stages) ? data.stages : [];
+    const consultations = Array.isArray(data?.consultations) ? data.consultations : [];
+    state = {
+      currentStage: knownStage(data?.currentStage),
+      goal: knownGoal(data?.goal),
+      question: text(data?.question),
+      stages: STAGES.map((_, index) => cleanStage(stages[index])),
+      consultations: consultations.map(cleanConsultation).filter(entry => entry.stage && entry.content),
+      ethics: cleanEthics(data?.ethics ?? { meetingDate: previousMeetingDate })
+    };
+    consultationDrafts.clear();
+    editingConsultation = null;
+    viewedStage = state.currentStage;
+    setFields(getForm('setup'), { ...state, theme: el('theme').value });
+    el('scat-setup').open = !state.currentStage || !el('theme').value || !state.question;
+    showStage(viewedStage, false);
+  }
+
+  function hasWorkingData() {
+    const setup = readForm(getForm('setup'));
+    const consultation = readForm(getForm('consultation'));
+    return Boolean(state.currentStage || state.goal || state.question || state.consultations.length
+      || Object.values(state.ethics).some(Boolean)
+      || state.stages.some(stage => Object.values(stage).some(Boolean))
+      || Object.values(setup).some(Boolean) || Object.values(consultation).some(Boolean)
+      || consultationDrafts.size);
+  }
+
+  function showStatus(message, error = false) {
+    const region = el('scat-status');
+    region.textContent = message;
+    region.classList.toggle('scat-error', error);
+    region.hidden = !message;
+  }
+
+  function persist(message = '') {
+    const saved = saveResearchIdeaData();
+    if (!saved) showStatus('このブラウザに保存できませんでした。入力内容はCSVで保存できます。', true);
+    else if (message) showStatus(message);
+  }
+
+  function syncTheme() {
+    field(getForm('setup'), 'theme').value = el('theme').value;
+    renderOverview();
+  }
+
+  function renderOverview() {
+    const latest = state.consultations.at(-1);
+    el('scat-overview-title').textContent = el('theme').value.trim() || '研究の現在地';
+    el('scat-overview-goal').textContent = '目標到達地点：' + (stageTitle(state.goal) || '未定');
+    el('scat-summary-stage').textContent = stageTitle(state.currentStage) || '未登録';
+    el('scat-summary-action').textContent = latest?.action || '未登録';
+    el('scat-summary-followup').textContent = latest?.followUp || '未定';
+  }
+
+  function renderStageList() {
+    const list = el('scat-stage-list');
+    for (const button of list.querySelectorAll('button')) {
+      const stage = Number(button.dataset.stage);
+      button.setAttribute('aria-pressed', String(stage === viewedStage));
+      if (stage === state.currentStage) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+
+      const meta = [];
+      if (stage === state.currentStage) meta.push('現在のステップ');
+      if (stage === state.goal) meta.push('目標到達地点');
+      if (state.goal && stage > state.goal) meta.push('参考');
+      if (state.stages[stage - 1].progress) meta.push(PROGRESS[state.stages[stage - 1].progress]);
+      button.querySelector('.scat-step-meta').textContent = meta.join(' ／ ');
+    }
+  }
+
+  function renderPreparationPlan() {
+    const {targetDate, preparationDays} = cleanStage(readForm(getForm('stage')));
+    const result = el('scat-plan-result');
+    if (!targetDate || preparationDays === '') {
+      result.textContent = '目標日と準備期間を入れると、準備開始日の案を表示します。';
+      return;
+    }
+    const start = new Date(targetDate + 'T00:00:00Z');
+    start.setUTCDate(start.getUTCDate() - Number(preparationDays));
+    result.textContent = start.getUTCFullYear() >= 1
+      ? '準備開始日の案：' + start.toISOString().slice(0, 10)
+      : 'この準備期間では開始日を算出できません。';
+  }
+
+  function renderStageNotice() {
+    const notice = el('scat-stage-notice');
+    const messages = [];
+    if (state.goal && viewedStage > state.goal) {
+      messages.push('選択した目標より先のため、参考として表示しています。');
+    }
+    if (viewedStage === 4 && (state.ethics.approval !== 'done' || state.ethics.permission !== 'done')) {
+      messages.push('研究目的のデータ収集を始める前に、倫理審査承認と院内実施許可など、必要な手続きが済んでいることを研究推進班へ確認してください。');
+    }
+    notice.textContent = messages.join('\n');
+    notice.hidden = !messages.length;
+  }
+
+  function makeButton(label, className, action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.textContent = label;
+    button.addEventListener('click', action);
+    return button;
+  }
+
+  function renderTools(stage) {
+    const target = el('scat-tools-list');
+    target.replaceChildren(...stage.tools.map(tool =>
+      makeButton(TOOL_LABELS[tool], 'btn btn-secondary', () => goToStep(tool))
+    ));
+    if (stage.form5) {
+      const link = document.createElement('a');
+      link.className = 'btn btn-secondary';
+      link.textContent = '様式5を開く';
+      link.href = 'study-plan-outline.html?from=idea';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.addEventListener('click', openForm5WithData);
+      target.prepend(link);
+    }
+    el('scat-tool-links').hidden = !target.children.length;
+  }
+
+  function updateConsultationEditor() {
+    el('scat-save-consultation').textContent = editingConsultation === null ? '相談記録を追加' : '変更を保存';
+    el('scat-cancel-consultation').hidden = editingConsultation === null;
+  }
+
+  function renderConsultations() {
+    const list = el('scat-consultations');
+    list.replaceChildren();
+    state.consultations.forEach((entry, index) => {
+      if (entry.stage !== viewedStage) return;
+      const item = document.createElement('li');
+      const details = document.createElement('dl');
+      for (const [label, value] of [
+        ['相談日', entry.date || '未定'], ['相談内容', entry.content],
+        ['次にやること', entry.action || '未登録'], ['次回確認日', entry.followUp || '未定']
+      ]) {
+        const term = document.createElement('dt');
+        term.textContent = label;
+        const description = document.createElement('dd');
+        description.textContent = value;
+        details.append(term, description);
+      }
+      const button = makeButton('編集', 'btn btn-secondary', () => {
+        editingConsultation = index;
+        const form = getForm('consultation');
+        setFields(form, entry);
+        updateConsultationEditor();
+        field(form, 'content').focus();
+      });
+      item.append(details, button);
+      list.prepend(item);
+    });
+    el('scat-no-consultations').hidden = Boolean(list.children.length);
+  }
+
+  function showTools() {
+    el('scat-dashboard').hidden = true;
+    el('scat-tools').hidden = false;
+  }
+
+  function showStage(stage = viewedStage, focus = true) {
+    const consultation = getForm('consultation');
+    const nextStage = knownStage(stage);
+    if (viewedStage && viewedStage !== nextStage) {
+      const draft = readForm(consultation);
+      if (Object.values(draft).some(Boolean)) {
+        consultationDrafts.set(viewedStage, { draft, editingConsultation });
+      } else {
+        consultationDrafts.delete(viewedStage);
+      }
+    }
+    if (nextStage !== viewedStage || !focus) {
+      const savedDraft = consultationDrafts.get(nextStage);
+      editingConsultation = savedDraft?.editingConsultation ?? null;
+      setFields(consultation, savedDraft?.draft || {});
+      updateConsultationEditor();
+    }
+    viewedStage = nextStage;
+
+    el('scat-dashboard').hidden = false;
+    el('scat-tools').hidden = true;
+    el('scat-stage-empty').hidden = Boolean(viewedStage);
+    el('scat-stage').hidden = !viewedStage;
+    renderOverview();
+    renderStageList();
+    if (!viewedStage) return;
+
+    const definition = STAGES[viewedStage - 1];
+    el('scat-stage-title').textContent = definition.title;
+    el('scat-stage-meta').textContent = 'ステップ ' + viewedStage + ' ／ ' + definition.advice;
+    el('scat-set-current').hidden = state.currentStage === viewedStage;
+
+    const stageForm = getForm('stage');
+    setFields(stageForm, state.stages[viewedStage - 1]);
+    stageForm.querySelector('.scat-plan').open = state.stages[viewedStage - 1].preparationDays !== '';
+    renderPreparationPlan();
+
+    const ethics = getForm('ethics');
+    ethics.hidden = viewedStage !== 3;
+    setFields(ethics, state.ethics);
+    updateDateConfirmationOptions();
+    renderStageNotice();
+    renderConsultations();
+    renderTools(definition);
+    if (focus) el('scat-stage-title').focus();
+  }
+
+  function updateDateConfirmationOptions() {
+    const form = getForm('ethics');
+    for (const [dateName, statusName] of [['meetingDate', 'meetingStatus'], ['deadlineDate', 'deadlineStatus']]) {
+      field(form, statusName).options[1].disabled = !field(form, dateName).value;
+    }
+  }
+
+  function saveStage(form, announce = false) {
+    if (!viewedStage || !form.checkValidity()) return;
+    state.stages[viewedStage - 1] = cleanStage(readForm(form));
+    renderStageList();
+    persist(announce ? '進捗と日程を保存しました。' : '');
+  }
+
+  function saveEthics(form, announce = false) {
+    const input = readForm(form);
+    if (input.meetingDate !== state.ethics.meetingDate) field(form, 'meetingStatus').value = '';
+    if (input.deadlineDate !== state.ethics.deadlineDate) field(form, 'deadlineStatus').value = '';
+    updateDateConfirmationOptions();
+    state.ethics = cleanEthics(readForm(form));
+    persist(announce ? '審査日程と実施手続きを保存しました。' : '');
+  }
+
+  function requireText(input) {
+    input.setCustomValidity(input.value.trim() ? '' : '内容を入力してください。');
+    return input.reportValidity();
+  }
+
+  function init() {
+    const setup = getForm('setup');
+    const setupStage = field(setup, 'currentStage');
+    const stageList = el('scat-stage-list');
+    STAGES.forEach(({title}, index) => {
+      const number = index + 1;
+      setupStage.add(new Option(number + '　' + title, number));
+      const item = document.createElement('li');
+      const button = makeButton('', 'scat-step-button', () => showStage(number));
+      button.dataset.stage = number;
+      const label = document.createElement('span');
+      label.className = 'scat-step-label';
+      label.textContent = title;
+      const meta = document.createElement('span');
+      meta.className = 'scat-step-meta';
+      const ordinal = document.createElement('span');
+      ordinal.className = 'scat-step-number';
+      ordinal.textContent = number;
+      button.append(ordinal, label, meta);
+      item.appendChild(button);
+      stageList.appendChild(item);
+    });
+    setup.addEventListener('input', event => event.target.setCustomValidity(''));
+    setup.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!requireText(field(setup, 'theme')) || !requireText(field(setup, 'question'))) return;
+      const data = readForm(setup);
+      const nextTheme = data.theme.trim();
+      if (el('theme').value !== nextTheme) renderSAPDraft('');
+      el('theme').value = nextTheme;
+      state.question = data.question.trim();
+      state.currentStage = knownStage(data.currentStage);
+      state.goal = knownGoal(data.goal);
+      el('scat-setup').open = false;
+      showStage(state.currentStage);
+      persist('研究の基本設定を保存しました。');
+    });
+    el('scat-set-current').addEventListener('click', () => {
+      state.currentStage = viewedStage;
+      setupStage.value = viewedStage;
+      if (!el('theme').value || !state.question) el('scat-setup').open = true;
+      showStage(viewedStage);
+      persist('現在のステップを更新しました。');
+    });
+    el('scat-back').addEventListener('click', () => showStage());
+
+    const stageForm = getForm('stage');
+    stageForm.addEventListener('input', () => {
+      renderPreparationPlan();
+      saveStage(stageForm);
+    });
+    stageForm.addEventListener('submit', event => {
+      event.preventDefault();
+      saveStage(stageForm, true);
+    });
+    const ethics = getForm('ethics');
+    ethics.addEventListener('input', () => saveEthics(ethics));
+    ethics.addEventListener('submit', event => {
+      event.preventDefault();
+      saveEthics(ethics, true);
+    });
+
+    const consultation = getForm('consultation');
+    consultation.addEventListener('input', event => event.target.setCustomValidity(''));
+    consultation.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!viewedStage || !requireText(field(consultation, 'content'))) return;
+      const entry = cleanConsultation({ ...readForm(consultation), stage: viewedStage });
+      if (editingConsultation === null) state.consultations.push(entry);
+      else state.consultations[editingConsultation] = entry;
+      editingConsultation = null;
+      consultationDrafts.delete(viewedStage);
+      setFields(consultation, {});
+      updateConsultationEditor();
+      renderConsultations();
+      renderOverview();
+      persist('相談記録を保存しました。');
+    });
+    el('scat-cancel-consultation').addEventListener('click', () => {
+      editingConsultation = null;
+      consultationDrafts.delete(viewedStage);
+      setFields(consultation, {});
+      updateConsultationEditor();
+    });
+  }
+
+  return { init, restore, snapshot, fromCsv, csvColumns, showStage, showTools, showStatus, syncTheme, hasWorkingData };
+})();

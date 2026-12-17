@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>様式5｜研究計画概略書</title>
+  <title>様式5｜研究計画概略書｜SCAT研究支援ナビ</title>
   <script src="login.js"></script>
   <script>ResearchAuth.requireLogin();</script>
   <style>
@@ -316,8 +316,14 @@
       }
     }
   </style>
+<link rel="icon" type="image/png" href="SCAT_Logo.png">
+<link rel="stylesheet" href="scat-brand.css">
 </head>
-<body>
+<body class="scat-form-page">
+  <header class="scat-masthead">
+    <span class="scat-logo"><img src="SCAT_Logo.png" width="1024" height="1024" alt="SCAT 静岡がん支持医療研究会"></span>
+    <p class="scat-masthead-title">様式5　研究計画概略書</p>
+  </header>
   <div class="wrap">
     <div class="topbar">
       <a href="index.html" class="secondary">← index.html に戻る</a>
@@ -955,7 +961,7 @@
       if (data.researchType) lines.push(`研究種別：${data.researchType}`);
 
       const classification = researchCategories.get(data.researchType);
-      if (classification) lines.push('想定委員会：' + classification.committee);
+      if (classification) lines.push('参考・委員会候補：' + classification.committee);
 
       if (data.invasiveness === 'none') {
         lines.push('侵襲：なし');
@@ -991,22 +997,6 @@
       if (!getVal('reviewInfo')) {
         const reviewText = buildReviewInfoFromResearchIdea(data);
         if (reviewText) setVal('reviewInfo', reviewText);
-      }
-
-      if (!getVal('studyPeriod') && data.startDate) {
-        const d = new Date(data.startDate);
-        if (!isNaN(d.getTime())) {
-          const y = d.getFullYear();
-          setVal('studyPeriod', `承認日 ～（西暦）${y + 2}年 3月 31日`);
-        }
-      }
-
-      if (!getVal('regPeriod') && data.startDate) {
-        const d = new Date(data.startDate);
-        if (!isNaN(d.getTime())) {
-          const y = d.getFullYear();
-          setVal('regPeriod', `承認日 ～（西暦）${y + 1}年 3月 31日`);
-        }
       }
 
       const classification = researchCategories.get(data.researchType);

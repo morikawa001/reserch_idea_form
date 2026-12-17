@@ -3,12 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>研究スケジュールCSV＋ガントチャート生成ツール</title>
+  <title>研究スケジュールCSV＋ガントチャート生成ツール｜SCAT研究支援ナビ</title>
 
   <script src="login.js"></script>
   <script>ResearchAuth.requireLogin();</script>
-  <link rel="preconnect" href="https://api.fontshare.com" />
-  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 
   <style>
@@ -30,19 +28,19 @@
       --space-12: 3rem;
       --space-16: 4rem;
 
-      --color-bg: #efece3;
-      --color-surface: #fdfcf8;
-      --color-surface-2: #fffdfa;
-      --color-surface-offset: #f3efe6;
-      --color-border: #d8d0c0;
-      --color-divider: #ddd6c8;
-      --color-text: #26221b;
-      --color-text-muted: #6f6a55;
-      --color-text-faint: #a49a84;
+      --color-bg: var(--brand-background);
+      --color-surface: var(--brand-paper);
+      --color-surface-2: #fff;
+      --color-surface-offset: var(--brand-accent-light);
+      --color-border: var(--brand-border);
+      --color-divider: var(--brand-border);
+      --color-text: var(--brand-ink);
+      --color-text-muted: var(--brand-muted);
+      --color-text-faint: var(--brand-muted);
       --color-text-inverse: #fdfcf8;
-      --color-primary: #1f3a5c;
-      --color-primary-hover: #0f2238;
-      --color-primary-highlight: #e8edf3;
+      --color-primary: var(--brand-accent);
+      --color-primary-hover: var(--brand-accent-dark);
+      --color-primary-highlight: var(--brand-accent-light);
       --color-success: #37684a;
       --color-warning: #a06d14;
       --color-error: #b3202e;
@@ -55,8 +53,8 @@
       --shadow-sm: 0 1px 2px oklch(0.2 0.01 80 / 0.06);
       --shadow-md: 0 4px 12px oklch(0.2 0.01 80 / 0.08);
 
-      --font-body: 'Satoshi', 'Inter', sans-serif;
-      --font-display: 'Satoshi', 'Inter', sans-serif;
+      --font-body: var(--brand-font);
+      --font-display: var(--brand-font);
 
       --transition-interactive: 180ms cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -72,12 +70,12 @@
       --color-text-muted: #a09e99;
       --color-text-faint: #716f6a;
       --color-text-inverse: #1c1b19;
-      --color-primary: #4f98a3;
-      --color-primary-hover: #227f8b;
-      --color-primary-highlight: #2b3434;
+      --color-primary: #ffae77;
+      --color-primary-hover: #ffc49d;
+      --color-primary-highlight: #38271f;
       --color-success: #6daa45;
-      --color-warning: #bb653b;
-      --color-error: #d163a7;
+      --color-warning: #ffc552;
+      --color-error: #ff8a7d;
       --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.2);
       --shadow-md: 0 4px 12px oklch(0 0 0 / 0.3);
     }
@@ -175,15 +173,10 @@
       gap: var(--space-3);
     }
 
-    .brand-mark {
-      width: 40px;
-      height: 40px;
-      border-radius: var(--radius-md);
-      background: var(--color-primary-highlight);
-      color: var(--color-primary);
-      display: grid;
-      place-items: center;
-      flex: none;
+    .brand .scat-logo {
+      --brand-logo-width: 86px;
+      --brand-logo-height: 52px;
+      border-radius: var(--radius-sm);
     }
 
     .brand-copy h1 {
@@ -567,6 +560,8 @@
       }
     }
   </style>
+<link rel="icon" type="image/png" href="SCAT_Logo.png">
+<link rel="stylesheet" href="scat-brand.css">
 </head>
 <body>
   <a href="#main-content" class="skip-link">本文へ移動</a>
@@ -574,12 +569,7 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="設定パネル">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-label="Research schedule logo">
-            <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"></rect>
-            <path d="M7 9h10M7 13h6M7 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
-          </svg>
-        </div>
+        <span class="scat-logo"><img src="SCAT_Logo.png" width="1024" height="1024" alt="SCAT 静岡がん支持医療研究会"></span>
         <div class="brand-copy">
           <h1>研究計画CSV＋ガント</h1>
           <p>CSV生成 / 可視化 / 保存</p>
@@ -838,7 +828,7 @@ CRF作成,準備,運用設計,未着手,2026/7/1,2026/7/12,CRC,研究デザイ�
       let currentGanttConfig = {};
 
       const COLORSETS = {
-        phase: ['#01696f', '#0c4e54', '#437a22', '#964219', '#a12c7b', '#006494', '#7a39bb', '#da7101'],
+        phase: ['#ae3927', '#c16a14', '#853c65', '#356a69', '#b45131', '#65669c', '#7c581a', '#3b618b'],
         category: ['#01696f', '#437a22', '#006494', '#da7101', '#964219', '#7a39bb', '#a12c7b', '#d19900'],
         owner: ['#0c4e54', '#4f98a3', '#437a22', '#bb653b', '#9250d0', '#3b78ab', '#dd6974', '#e8af34'],
         status: ['#01696f', '#d19900', '#964219', '#a12c7b', '#437a22', '#006494']

@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>研究アイデア支援システム｜静岡がんセンター</title>
+  <title>SCAT研究支援ナビ｜静岡がんセンター</title>
+  <link rel="icon" type="image/png" href="SCAT_Logo.png">
+  <link rel="stylesheet" href="scat-brand.css">
   <link rel="stylesheet" href="style.css">
   <script src="login.js"></script>
   <script>ResearchAuth.requireLogin();</script>
 </head>
 <body>
 
-<header>
-  <div class="icon">🔬</div>
-  <div>
-    <h1>研究アイデア支援システム</h1>
-    <p>静岡県立静岡がんセンター 臨床研究支援センター準拠</p>
+<header class="scat-masthead">
+  <span class="scat-logo"><img src="SCAT_Logo.png" width="1024" height="1024" alt="SCAT 静岡がん支持医療研究会"></span>
+  <div class="scat-header-copy">
+    <h1>SCAT研究支援ナビ</h1>
+    <p>静岡県立静岡がんセンター 臨床研究支援センター</p>
   </div>
   <div class="header-actions">
     <span class="user-chip" id="paperUser"></span>
@@ -24,50 +26,24 @@
   </div>
 </header>
 
-<!-- Progress steps -->
-<div class="progress-wrap">
-  <div class="steps">
-    <div class="step-item active" id="step-nav-1" onclick="goToStep(1)">
-      <div class="step-num">1</div>
-      <div class="step-label">基本情報入力</div>
-    </div>
-    <div class="step-item" id="step-nav-2" onclick="goToStep(2)">
-      <div class="step-num">2</div>
-      <div class="step-label">研究種別判定</div>
-    </div>
-    <div class="step-item" id="step-nav-3" onclick="goToStep(3)">
-      <div class="step-num">3</div>
-      <div class="step-label">症例数計算</div>
-    </div>
-    <div class="step-item" id="step-nav-4" onclick="goToStep(4)">
-      <div class="step-num">4</div>
-      <div class="step-label">統計解析計画</div>
-    </div>
-    <div class="step-item" id="step-nav-5" onclick="goToStep(5)">
-      <div class="step-num">5</div>
-      <div class="step-label">新規性・先行研究</div>
-    </div>
-    <div class="step-item" id="step-nav-6" onclick="goToStep(6)">
-      <div class="step-num">6</div>
-      <div class="step-label">必要書類</div>
-    </div>
-    <div class="step-item" id="step-nav-7" onclick="goToStep(7)">
-      <div class="step-num">7</div>
-      <div class="step-label">スケジュール</div>
-    </div>
-    <div class="step-item" id="step-nav-8" onclick="goToStep(8)">
-      <div class="step-num">8</div>
-      <div class="step-label">ブラッシュアップ</div>
-    </div>
-  </div>
-</div>
+<main class="main scat-main">
+  <p id="scat-status" class="scat-status" role="status" hidden></p>
+  <div id="scat-dashboard">
+    <section class="scat-overview" aria-label="現在の研究状況">
+      <div class="scat-overview-heading">
+        <h2 id="scat-overview-title">研究の現在地</h2>
+        <p id="scat-overview-goal">目標到達地点：未定</p>
+      </div>
+      <dl class="scat-summary" aria-live="polite">
+        <div><dt>現在のステップ</dt><dd id="scat-summary-stage">未登録</dd></div>
+        <div><dt>次にやること</dt><dd id="scat-summary-action">未登録</dd></div>
+        <div><dt>次回の相談・確認予定</dt><dd id="scat-summary-followup">未定</dd></div>
+      </dl>
+    </section>
 
-<div class="main">
-
-  <!-- ===== STEP 1: 基本情報入力 ===== -->
-  <div class="tab-panel active" id="panel-1">
-    <div class="card csv-import-card">
-      <h2>📂 CSV読み込み</h2>
+    <details class="scat-csv" id="scat-csv">
+      <summary>CSVから再開</summary>
+      <div class="scat-csv-body">
       <div class="info-box">出力したCSVを読み込むと、現在の研究入力をCSVの内容に置き換えます。氏名・所属は現在の利用者情報を使用します。</div>
       <div id="csv-drop-area" class="csv-drop">
         <div class="csv-drop-inner">
@@ -80,14 +56,142 @@
         </div>
       </div>
       <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display:none;" />
-      <div id="csv-status" role="status"></div>
+      </div>
+    </details>
+
+    <p id="scat-storage-note" class="scat-storage-note">入力内容はこのブラウザに保存されます。患者氏名、カルテ番号、個別の診療情報は入力しないでください。</p>
+
+    <details class="scat-setup" id="scat-setup" open>
+      <summary>研究の基本設定</summary>
+      <form id="scat-setup-form" aria-describedby="scat-setup-note">
+        <p id="scat-setup-note" class="scat-note">研究テーマ、現在のステップ、いま相談したいことから始められます。</p>
+        <label class="scat-field">研究テーマ（仮で可）
+          <input type="text" name="theme" required>
+        </label>
+        <div class="scat-fields">
+          <label class="scat-field">現在のステップ
+            <select name="currentStage" required><option value="">選択してください</option></select>
+          </label>
+          <label class="scat-field">目標到達地点
+            <select name="goal">
+              <option value="">未定</option>
+              <option value="6">学会発表</option>
+              <option value="7">論文化</option>
+              <option value="8">臨床実装</option>
+            </select>
+          </label>
+        </div>
+        <label class="scat-field">いま相談したいこと
+          <textarea name="question" required></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary">研究を保存</button>
+      </form>
+    </details>
+
+    <div class="scat-workspace">
+      <nav class="scat-navigation" aria-labelledby="scat-stage-list-title">
+        <h2 id="scat-stage-list-title">研究のステップ</h2>
+        <ol id="scat-stage-list"></ol>
+      </nav>
+
+      <section class="scat-stage" id="scat-stage" aria-labelledby="scat-stage-title" hidden>
+        <div class="scat-stage-heading">
+          <div>
+            <p class="scat-stage-meta" id="scat-stage-meta"></p>
+            <h2 id="scat-stage-title" tabindex="-1"></h2>
+          </div>
+          <button type="button" class="btn btn-secondary" id="scat-set-current">現在のステップにする</button>
+        </div>
+        <p class="scat-notice" id="scat-stage-notice" hidden></p>
+
+        <form class="scat-stage-section" id="scat-stage-form">
+          <h3>進捗と日程</h3>
+          <p class="scat-note">目標日と実績日は未定のまま保存できます。</p>
+          <div class="scat-fields scat-fields-three">
+            <label class="scat-field">進捗
+              <select name="progress">
+                <option value="">未入力</option>
+                <option value="todo">未着手</option>
+                <option value="doing">対応中</option>
+                <option value="waiting">確認待ち</option>
+                <option value="done">完了</option>
+              </select>
+            </label>
+            <label class="scat-field">目標日 <input type="date" name="targetDate"></label>
+            <label class="scat-field">実績日 <input type="date" name="actualDate"></label>
+          </div>
+          <details class="scat-plan">
+            <summary>目標日から準備開始日を逆算</summary>
+            <p class="scat-note">ご自身で設定した準備期間を目標日から引いて日程案を表示します。目標日や実績日への転記は行いません。</p>
+            <label class="scat-field">準備期間（日）
+              <input type="number" name="preparationDays" min="0" max="36500" step="1" inputmode="numeric">
+            </label>
+            <p id="scat-plan-result" aria-live="polite"></p>
+          </details>
+          <button type="submit" class="btn btn-secondary">進捗と日程を保存</button>
+        </form>
+
+        <form class="scat-stage-section" id="scat-ethics-form" hidden>
+          <h3>審査日程と実施手続き</h3>
+          <p class="scat-note">審査予定日・提出期限・審査区分は研究推進班へ確認してください。確認済みの情報はご自身で記録します。</p>
+          <div class="scat-fields">
+            <label class="scat-field">審査予定日 <input type="date" name="meetingDate"></label>
+            <label class="scat-field">審査予定日の確認
+              <select name="meetingStatus"><option value="">未確認</option><option value="confirmed">確認済み</option></select>
+            </label>
+            <label class="scat-field">提出期限 <input type="date" name="deadlineDate"></label>
+            <label class="scat-field">提出期限の確認
+              <select name="deadlineStatus"><option value="">未確認</option><option value="confirmed">確認済み</option></select>
+            </label>
+            <label class="scat-field">倫理審査承認
+              <select name="approval"><option value="">未確認</option><option value="pending">手続き中</option><option value="done">承認済み</option></select>
+            </label>
+            <label class="scat-field">倫理審査承認日 <input type="date" name="approvalDate"></label>
+            <label class="scat-field">院内実施許可
+              <select name="permission"><option value="">未確認</option><option value="pending">手続き中</option><option value="done">許可済み</option></select>
+            </label>
+            <label class="scat-field">院内実施許可日 <input type="date" name="permissionDate"></label>
+          </div>
+          <button type="submit" class="btn btn-secondary">審査・実施手続きを保存</button>
+        </form>
+
+        <section class="scat-stage-section" id="scat-tool-links" aria-labelledby="scat-tool-links-title" hidden>
+          <h3 id="scat-tool-links-title">関連ツール</h3>
+          <div class="scat-actions" id="scat-tools-list"></div>
+        </section>
+
+        <section class="scat-stage-section" aria-labelledby="scat-consultation-title">
+          <h3 id="scat-consultation-title">相談記録</h3>
+          <form id="scat-consultation-form">
+            <div class="scat-fields">
+              <label class="scat-field">相談日 <input type="date" name="date"></label>
+              <label class="scat-field">次回確認日 <input type="date" name="followUp"></label>
+            </div>
+            <label class="scat-field">相談内容 <textarea name="content" required></textarea></label>
+            <label class="scat-field">次にやること <textarea name="action"></textarea></label>
+            <div class="scat-actions">
+              <button type="submit" class="btn btn-primary" id="scat-save-consultation">相談記録を追加</button>
+              <button type="button" class="btn btn-secondary" id="scat-cancel-consultation" hidden>編集を取り消す</button>
+            </div>
+          </form>
+          <ol class="scat-consultations" id="scat-consultations" aria-label="この段階の相談履歴"></ol>
+          <p class="scat-note" id="scat-no-consultations">この段階の相談記録はまだありません。</p>
+        </section>
+      </section>
+      <p class="scat-empty scat-note" id="scat-stage-empty">ステップを選ぶと、その段階の進捗・日程・相談記録を入力できます。</p>
     </div>
+  </div>
+
+  <div id="scat-tools" hidden>
+    <button type="button" class="btn btn-secondary scat-back" id="scat-back">← 研究のステップに戻る</button>
+  <!-- ===== STEP 1: 基本情報入力 ===== -->
+  <div class="tab-panel" id="panel-1">
 
     <div class="card">
       <h2>📝 研究の基本情報を入力</h2>
-      <div class="info-box">すべての項目は任意です。入力内容が多いほど、後続の判定・提案が精度よく行われます。</div>
+      <div class="info-box">任意の補足情報です。患者氏名、カルテ番号、個別の診療情報は入力しないでください。</div>
 
-      <label class="field-label">研究テーマ <span class="req">*</span></label>
+      <label class="field-label" for="theme">研究テーマ</label>
       <input type="text" id="theme" placeholder="例：がん患者の術後疼痛管理における看護介入の効果" />
 
       <label class="field-label">研究の背景・動機</label>
@@ -176,9 +280,9 @@
   <!-- ===== STEP 2: 研究種別判定 ===== -->
   <div class="tab-panel" id="panel-2">
     <div class="card">
-      <h2>🔀 研究種別フローチャート判定</h2>
+      <h2>🔀 研究種別の確認（参考）</h2>
       <div id="classification-result-area">
-        <div class="info-box">ステップ1の入力内容をもとに判定します。</div>
+        <div class="info-box">基本情報から研究種別の候補を表示します。審査区分と必要書類は研究推進班へ確認してください。</div>
       </div>
       <div id="flowchart-visual" class="flowchart"></div>
       <div id="classification-badge-area" style="margin-top:16px;text-align:center;"></div>
@@ -728,11 +832,11 @@
         <div class="sap-question-box">
           <div class="sap-q-num">Step 7</div>
           <div class="sap-q-title">症例数計算と解析方法の整合性を確認する</div>
-          <div class="sap-q-hint">Step 3で計算した方法のうち、最後に計算または選択した結果を表示します。主要解析の手法と一致しているか確認してください。</div>
+          <div class="sap-q-hint">症例数計算ツールで計算した方法のうち、最後に計算または選択した結果を表示します。主要解析の手法と一致しているか確認してください。</div>
         </div>
 
         <div id="sap-samplesize-link-area" class="success-box">
-          <strong>📊 Step 3 で計算した症例数との整合確認</strong>
+          <strong>📊 症例数計算で算出した症例数との整合確認</strong>
           <div id="sap-samplesize-summary" style="margin-top:8px;font-size:0.85rem;white-space:pre-line;" aria-live="polite"></div>
         </div>
 
@@ -765,14 +869,14 @@
         </div>
 
         <!-- Generate SAP Draft -->
-        <div style="margin-top:20px;padding:16px;background:linear-gradient(135deg,#e8f0fb,#f0f7ff);border-radius:10px;border:1.5px solid var(--primary);">
+        <div style="margin-top:20px;padding:16px;background:var(--primary-light);border-radius:10px;border:1.5px solid var(--primary);">
           <h3 style="color:var(--primary);margin:0 0 8px;">📄 統計解析計画書ひな型を生成</h3>
           <p style="font-size:0.85rem;color:var(--text-sub);margin-bottom:12px;">これまでの入力内容をもとに統計解析計画書のひな型テキストを生成します。ブラッシュアップへ渡して仕上げることができます。</p>
           <button class="btn btn-success btn-lg" onclick="generateSAPDraft()">📐 解析計画書ひな型を生成する</button>
         </div>
 
         <div id="sap-draft-area" class="hidden" style="margin-top:16px;">
-          <div style="background:#f8fffe;border:1.5px solid var(--secondary);border-radius:10px;padding:16px;">
+          <div style="background:var(--card);border:1.5px solid var(--secondary);border-radius:10px;padding:16px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
               <h3 style="color:var(--secondary);margin:0;">📄 統計解析計画書ひな型</h3>
               <button class="btn btn-secondary" onclick="copySAPDraft()" style="font-size:0.8rem;padding:6px 12px;">📋 コピー</button>
@@ -790,7 +894,7 @@
     </div><!-- /card -->
 
     <div class="btn-row">
-      <button class="btn btn-secondary" onclick="goToStep(3)">← 戻る（症例数計算）</button>
+      <button class="btn btn-secondary" onclick="goToStep(3)">← 症例数計算へ</button>
       <button class="btn btn-primary btn-lg" onclick="goToStep(5)">次へ：新規性・先行研究 →</button>
     </div>
   </div>
@@ -833,102 +937,60 @@
   <!-- ===== STEP 6: 必要書類 ===== -->
   <div class="tab-panel" id="panel-6">
     <div class="card">
-      <h2>📋 必要書類・倫理審査チェックリスト</h2>
+      <h2>📋 必要書類と審査区分（参考）</h2>
       <div class="info-box">
-        研究種別に応じた必要書類を表示します。各書類の様式は臨床研究支援センターより入手してください。
+        研究種別に応じた書類の候補です。審査区分・提出書類・様式の最新版は研究推進班へ確認してください。
       </div>
       <div id="documents-list-area"></div>
     </div>
 
     <div class="btn-row">
       <button class="btn btn-secondary" onclick="goToStep(5)">← 戻る</button>
-      <button class="btn btn-primary btn-lg" onclick="goToStep(7)">次へ：スケジュール →</button>
-    </div>
-  </div>
-
-  <!-- ===== STEP 7: スケジュール ===== -->
-  <div class="tab-panel" id="panel-7">
-    <div class="card">
-      <h2>📅 倫理審査から研究開始までのスケジュール</h2>
-      <div class="info-box">
-        倫理委員会開催日を基準に、委員会前後の標準的なスケジュールを表示します。あくまで目安です。
-      </div>
-      <label class="field-label">倫理委員会開催日</label>
-<input type="date" id="start-date" oninput="generateSchedule()" style="max-width:200px;" />
-<div id="schedule-area" style="margin-top:16px;"></div>
-    </div>
-
-    <div class="btn-row">
-      <button class="btn btn-secondary" onclick="goToStep(6)">← 戻る</button>
+      <button class="btn btn-primary btn-lg" onclick="ScatNav.showStage(3)">審査日程と手続きへ →</button>
     </div>
   </div>
 
   <!-- ===== STEP 8: ブラッシュアップ ===== -->
   <div class="tab-panel" id="panel-8">
-    <div class="ai-panel">
-      <h2 style="color:#7dd3fc;border-bottom:1px solid rgba(125,211,252,0.2);padding-bottom:10px;margin-bottom:16px;">✨ ブラッシュアップ</h2>
-      <div class="info-box" style="background:rgba(125,211,252,0.1);border-color:#7dd3fc;color:#e2e8f0;">
-        入力した研究情報をAIが整理し、研究計画書・統計解析計画書の形に仕上げます。
-        生成されたテキストは参考用です。最終的な内容は専門家と相談のうえ確認してください。
-      </div>
+    <div class="card">
+      <h2>ブラッシュアップ</h2>
+      <p class="info-box">研究計画書や統計解析計画の検討に使うプロンプトを作り、クリップボードにコピーできます。</p>
 
-      <div style="margin-top:14px;">
-        <label style="font-size:0.85rem;font-weight:600;color:#7dd3fc;display:block;margin-bottom:6px;">AIに渡す情報の選択</label>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#e2e8f0;cursor:pointer;">
-            <input type="checkbox" id="ai-include-basic" checked style="accent-color:#7dd3fc;"> 基本情報（テーマ・目的・対象）</label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#e2e8f0;cursor:pointer;">
-            <input type="checkbox" id="ai-include-design" checked style="accent-color:#7dd3fc;"> 研究種別・研究デザイン</label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#e2e8f0;cursor:pointer;">
-            <input type="checkbox" id="ai-include-samplesize" checked style="accent-color:#7dd3fc;"> 症例数計算結果</label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#e2e8f0;cursor:pointer;">
-            <input type="checkbox" id="ai-include-sap" checked style="accent-color:#7dd3fc;"> 統計解析計画（Step 4）</label>
+      <fieldset class="scat-brushup-options">
+        <legend>プロンプトに含める情報</legend>
+        <div class="checkbox-group">
+          <label><input type="checkbox" id="ai-include-basic" checked> 基本情報（テーマ・目的・対象）</label>
+          <label><input type="checkbox" id="ai-include-design" checked> 研究種別・研究デザイン</label>
+          <label><input type="checkbox" id="ai-include-samplesize" checked> 症例数計算結果</label>
+          <label><input type="checkbox" id="ai-include-sap" checked> 統計解析計画</label>
         </div>
-      </div>
+      </fieldset>
 
-      <div style="margin-top:16px;">
-        <label style="font-size:0.85rem;font-weight:600;color:#7dd3fc;display:block;margin-bottom:6px;">出力形式</label>
-        <div class="radio-group" style="gap:6px;">
-          <label style="border-color:rgba(125,211,252,0.3);color:#e2e8f0;background:rgba(255,255,255,0.05);">
-            <input type="radio" name="ai-output-type" value="protocol" checked style="accent-color:#7dd3fc;"> 研究計画書ひな型（全体）</label>
-          <label style="border-color:rgba(125,211,252,0.3);color:#e2e8f0;background:rgba(255,255,255,0.05);">
-            <input type="radio" name="ai-output-type" value="sap_only" style="accent-color:#7dd3fc;"> 統計解析計画書のみ</label>
-          <label style="border-color:rgba(125,211,252,0.3);color:#e2e8f0;background:rgba(255,255,255,0.05);">
-            <input type="radio" name="ai-output-type" value="summary" style="accent-color:#7dd3fc;"> 研究概要サマリー（1ページ）</label>
+      <fieldset class="scat-brushup-options">
+        <legend>出力形式</legend>
+        <div class="radio-group">
+          <label><input type="radio" name="ai-output-type" value="protocol" checked> 研究計画書ひな型（全体）</label>
+          <label><input type="radio" name="ai-output-type" value="sap_only"> 統計解析計画書のみ</label>
+          <label><input type="radio" name="ai-output-type" value="summary"> 研究概要サマリー（1ページ）</label>
         </div>
-      </div>
+      </fieldset>
 
-      <div style="margin-top:16px;">
-        <label style="font-size:0.85rem;font-weight:600;color:#7dd3fc;display:block;margin-bottom:6px;">追加の指示・要望（任意）</label>
-        <textarea id="ai-extra-instruction" placeholder="例：RCTのCONSORT準拠で記載してください。日本語の計画書形式でお願いします。" style="background:rgba(255,255,255,0.07);border-color:rgba(125,211,252,0.3);color:#e2e8f0;"></textarea>
-      </div>
-
-      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn btn-secondary" onclick="copyAiPrompt()" style="color:#7dd3fc;border-color:#7dd3fc;">📋 プロンプトをコピー（ChatGPT等へ）</button>
-      </div>
-
-      <div class="loading-spinner" id="ai-loading">
-        <div class="spinner"></div>
-        <span>AIが解析計画を作成中...</span>
-      </div>
-
-      <div class="ai-result-content" id="ai-result"></div>
-
-      <div id="ai-btns" style="display:none;margin-top:12px;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-secondary" onclick="copyAiResult()" style="color:#7dd3fc;border-color:#7dd3fc;">📋 結果をコピー</button>
-        <button class="btn btn-secondary" onclick="printAiResult()" style="color:#7dd3fc;border-color:#7dd3fc;">🖨 PDFで出力</button>
-        <button class="btn btn-secondary" onclick="resetAi()" style="color:#94a3b8;border-color:#94a3b8;">🔄 リセット</button>
+      <label class="field-label" for="ai-extra-instruction">追加の指示・要望（任意）</label>
+      <textarea id="ai-extra-instruction" placeholder="例：日本語の計画書形式でお願いします。"></textarea>
+      <div class="scat-actions scat-brushup-actions">
+        <button type="button" class="btn btn-secondary" onclick="copyAiPrompt()">プロンプトをコピー</button>
       </div>
     </div>
 
     <div class="btn-row">
-      <button class="btn btn-secondary" onclick="goToStep(7)">← 戻る</button>
+      <button class="btn btn-secondary" onclick="ScatNav.showStage()">← 研究のステップに戻る</button>
       <button class="btn btn-primary" onclick="printAll()">🖨 全体をPDFで出力</button>
       <button class="btn btn-danger" onclick="showEndScreen()">🔚 終了・リセット</button>
     </div>
   </div>
 
-</div><!-- /main -->
+  </div><!-- /scat-tools -->
+</main>
 
 <!-- ===== 終了画面 ===== -->
 <div class="end-screen" id="endScreen">
@@ -937,14 +999,15 @@
     <h2 class="end-title">お疲れさまでした</h2>
     <p class="end-body">
       入力内容はリセットされました。<br>
-      新しい研究アイデアの整理を始めるには<br>下のボタンを押してください。
+      新しい研究の相談を始めるには<br>下のボタンを押してください。
     </p>
     <button type="button" class="btn-restart" onclick="restartFromEnd()">
-      🔬 新しい研究アイデアを入力する
+      🔬 新しい研究を登録する
     </button>
   </div>
 </div>
 
+<script src="scat.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

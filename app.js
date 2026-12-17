@@ -1,28 +1,21 @@
-// ── GAS URL ──
-const GAS_URL = "https://script.google.com/macros/s/AKfycbwFGWXonRPSDqhToxurlrxmvb0oMydOdM18_2Jy5aQWDXP60o6bKjkjYYfu741dgkqB/exec";
-
-let currentStep = 1;
-
-// ── Step navigation ──
+// 既存の入力・計算画面を補助ツールとして切り替える
 function goToStep(n) {
-  if (n === 2) { runClassification(); }
-  if (n === 5) { renderNovelty(); }
-  if (n === 6) { renderDocuments(); }
-  if (n === 7) { generateSchedule(); }
-
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.step-item').forEach((s, i) => {
-    s.classList.remove('active');
-    if (i + 1 < n) s.classList.add('done');
-    else s.classList.remove('done');
-  });
-
   const panel = document.getElementById('panel-' + n);
-  const stepNav = document.getElementById('step-nav-' + n);
-  if (panel) panel.classList.add('active');
-  if (stepNav) stepNav.classList.add('active');
+  if (!panel) return;
 
-  currentStep = n;
+  if (n === 2) runClassification();
+  if (n === 5) renderNovelty();
+  if (n === 6) renderDocuments();
+
+  ScatNav.showTools();
+  document.querySelectorAll('.tab-panel').forEach(item => {
+    item.classList.toggle('active', item === panel);
+  });
+  const heading = panel.querySelector('h2');
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -72,7 +65,6 @@ const IDEA_FIELDS = [
   { key: 'sapCheckAlpha', csv: 'SAP確認：症例数計算と解析計画の有意水準の一致', selector: '#sap-check-alpha', type: 'checkbox' },
   { key: 'sapCheckDropout', csv: 'SAP確認：脱落を考慮した登録予定症例数の記載', selector: '#sap-check-dropout', type: 'checkbox' },
   { key: 'sapCheckAnalysisset', csv: 'SAP確認：主要解析の解析対象集団の明記', selector: '#sap-check-analysisset', type: 'checkbox' },
-  { key: 'startDate', csv: '倫理委員会開催日', selector: '#start-date' },
   { key: 'aiIncludeBasic', csv: 'ブラッシュアップ対象：基本情報', selector: '#ai-include-basic', type: 'checkbox' },
   { key: 'aiIncludeDesign', csv: 'ブラッシュアップ対象：デザイン', selector: '#ai-include-design', type: 'checkbox' },
   { key: 'aiIncludeSamplesize', csv: 'ブラッシュアップ対象：症例数', selector: '#ai-include-samplesize', type: 'checkbox' },
@@ -142,9 +134,12 @@ function collectSecondaryEndpoints() {
 }
 
 function collectResearchIdeaData() {
+  const scat = ScatNav.snapshot();
   return {
     ...collectIdeaFields(),
     savedAt: new Date().toISOString(),
+    scat,
+    startDate: scat.ethics.meetingDate,
     researchType: window._researchType || '',
     calculatedTabs: [...calcResults.keys()],
     activeCalcTab,
@@ -208,7 +203,7 @@ function restoreResearchIdeaData(data) {
   activeCalcTab = calcResults.has(data.activeCalcTab) ? data.activeCalcTab : null;
   switchCalcTab(activeCalcTab || 1);
   runClassification();
-  generateSchedule();
+  ScatNav.restore(data.scat, data.startDate);
   sapUpdateDatatype(false);
   sapUpdateSampleSizeSummary();
 }
@@ -235,8 +230,9 @@ function collectCsvRows() {
     '補正後の必要症例数': data.sapAdjustedN,
     'SAPひな型全文': data.sapDraft,
     '計算済みタブ': data.calculatedTabs.join('；'),
-    'SAPに引き継ぐ計算タブ': data.activeCalcTab ?? ''
-  });
+    'SAPに引き継ぐ計算タブ': data.activeCalcTab ?? '',
+    '倫理委員会開催日': data.startDate
+  }, ScatNav.csvColumns());
 }
 
 function csvEscape(value) {
@@ -256,7 +252,7 @@ function downloadCSV() {
 
   const now = new Date();
   const pad = (n) => ('0' + n).slice(-2);
-  const fileName = `研究アイデア_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}.csv`;
+  const fileName = `SCAT研究支援ナビ_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}.csv`;
 
   const blob = new Blob([output], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -351,33 +347,33 @@ function readCsvIdeaData(text) {
   data.sapDraft = cells.get('SAPひな型全文') || '';
   data.calculatedTabs = (cells.get('計算済みタブ') || '').split('；').map(Number);
   data.activeCalcTab = Number(cells.get('SAPに引き継ぐ計算タブ'));
-  return data;
+  data.scat = ScatNav.fromCsv(cells);
+  return { data, legacy: !cells.has('SCAT ステップ記録') };
 }
 
 async function handleCsvFile(file) {
   if (!file) return;
   const request = ++csvImportRequest;
-  const status = document.getElementById('csv-status');
-  const setStatus = (message, error) => {
-    status.textContent = message;
-    status.style.color = error ? 'var(--danger)' : 'var(--secondary)';
-    status.style.display = 'block';
-  };
 
   try {
     const text = await file.text();
     if (request !== csvImportRequest) return;
-    const data = readCsvIdeaData(text);
+    const { data, legacy } = readCsvIdeaData(text);
+    const legacyChanges = Object.entries(collectIdeaFields()).some(([key, value]) => value !== initialIdeaFields[key]);
+    if ((legacyChanges || ScatNav.hasWorkingData()) &&
+        !confirm('CSVを読み込むと、現在の研究情報・進捗・相談履歴が置き換わります。読み込みますか？')) {
+      ScatNav.showStatus('CSVの読み込みを取り消しました。');
+      return;
+    }
     restoreResearchIdeaData(data);
     const saved = saveResearchIdeaData();
-    const note = Object.hasOwn(data, 'c1Test') ? '' : ' 旧形式のCSVのため、症例数の計算条件は初期値です。';
-    setStatus(saved ? 'CSVの内容を復元しました。' + note
+    const note = legacy ? ' 旧CSVにない項目は未入力です。' : '';
+    ScatNav.showStatus(saved ? 'CSVの内容を復元しました。' + note
       : 'CSVの内容を復元しましたが、ブラウザには保存できませんでした。' + note, !saved);
   } catch (e) {
     if (request !== csvImportRequest) return;
-    setStatus('CSVの読み込みに失敗しました: ' + e.message, true);
+    ScatNav.showStatus('CSVの読み込みに失敗しました: ' + e.message, true);
   }
-  goToStep(1);
 }
 
 function bindCsvImport() {
@@ -412,6 +408,7 @@ function bindAutoSave() {
   document.addEventListener('input', e => {
     const input = e.target;
     if (!input.matches(selectors)) return;
+    if (input.id === 'theme') ScatNav.syncTheme();
 
     const calcMatch = input.id.match(/^c([1-5])-/);
     if (calcMatch || input.closest('#panel-1, #panel-4')) renderSAPDraft('');
@@ -443,7 +440,7 @@ function runClassification() {
     flowSteps.push({ text: 'はい → 特定臨床研究', type: 'answer-yes' });
     type = '特定臨床研究';
     badgeClass = 'badge-spec';
-    description = '臨床研究法が適用される特定臨床研究です。認定臨床研究審査委員会（CRB）の審査、jRCTへの登録、モニタリングが必須です。';
+    description = '入力内容からは、特定臨床研究が候補です。適用される手続きは研究推進班へ確認してください。';
   } else if (intervention === 'yes' && (!clinicalTrial || !unapproved || !funding)) {
     description = '臨床研究法の対象、薬剤・機器の使用、企業資金の有無を入力してください。';
   } else if (intervention === 'no' && !retrospective) {
@@ -456,24 +453,24 @@ function runClassification() {
       flowSteps.push({ text: '未承認薬・未承認機器を使用しますか？', type: 'question' });
 
       if (unapproved === 'yes') {
-        flowSteps.push({ text: 'はい → 治験（薬事法規制対象）', type: 'answer-yes' });
+        flowSteps.push({ text: 'はい → 治験の可能性', type: 'answer-yes' });
         flowSteps.push({ text: '医師が自ら実施する治験ですか？', type: 'question' });
 
         if (funding === 'yes') {
           flowSteps.push({ text: 'いいえ（企業依頼）→ 企業治験', type: 'answer-yes' });
           type = '企業治験';
           badgeClass = 'badge-trial';
-          description = '製薬・医療機器企業が依頼する治験です。GCP（医薬品臨床試験の実施基準）が適用されます。最も規制が厳しく、倫理審査委員会（IRB）の承認に加え、薬事規制当局への届出が必要です。';
+          description = '企業治験の可能性があります。依頼者と適用される手続きは研究推進班へ確認してください。';
         } else {
           flowSteps.push({ text: 'はい → 医師主導治験', type: 'answer-yes' });
           type = '医師主導治験';
           badgeClass = 'badge-trial';
-          description = '医師が自ら実施する治験です。GCPの適用を受けます。治験計画届（薬機法第80条の2）が必要で、倫理審査委員会の審査と規制当局への届出が必要です。';
+          description = '医師主導治験の可能性があります。実施主体と適用される手続きは研究推進班へ確認してください。';
         }
       } else if (unapproved === 'na') {
         flowSteps.push({ text: '薬剤・機器を使用しない介入', type: 'answer-no' });
         if (funding === 'yes') {
-          description = '薬剤・機器を使用しない企業資金提供ありの介入です。研究種別は臨床研究支援センターに確認してください。';
+          description = '薬剤・機器を使用しない企業資金提供ありの介入です。研究種別は研究推進班へ確認してください。';
         } else {
           type = '介入研究（非特定臨床研究）';
           badgeClass = 'badge-inv';
@@ -484,16 +481,16 @@ function runClassification() {
         flowSteps.push({ text: '企業（製薬・医療機器）からの資金提供はありますか？', type: 'question' });
 
         if (funding === 'yes') {
-          flowSteps.push({ text: 'はい → 特定臨床研究（臨床研究法 第2条2項該当）', type: 'answer-yes' });
+          flowSteps.push({ text: 'はい → 特定臨床研究の可能性', type: 'answer-yes' });
           type = '特定臨床研究';
           badgeClass = 'badge-spec';
-          description = '企業（製薬・医療機器）からの資金提供を受けた承認済み医薬品・機器を用いた介入研究です。臨床研究法第2条2項により特定臨床研究に該当します。認定臨床研究審査委員会（CRB）の審査、jRCTへの登録、モニタリングが必須です。';
+          description = '入力内容からは、特定臨床研究が候補です。適用される手続きは研究推進班へ確認してください。';
         } else {
           flowSteps.push({ text: 'いいえ（自己資金・公的資金のみ）', type: 'answer-no' });
           flowSteps.push({ text: 'いいえ → 介入研究（非特定臨床研究）', type: 'answer-no' });
           type = '介入研究（非特定臨床研究）';
           badgeClass = 'badge-inv';
-          description = '承認済み医薬品・機器を用いた介入研究で、臨床研究法の規制対象外です。「人を対象とする生命科学・医学系研究に関する倫理指針」が適用され、倫理審査委員会（IRB）の承認が必要です。侵襲の程度により審査区分が変わります。';
+          description = '介入研究が候補です。適用される指針と審査区分は研究推進班へ確認してください。';
         }
       }
     } else if (intervention === 'no') {
@@ -504,12 +501,12 @@ function runClassification() {
         flowSteps.push({ text: 'はい → 後ろ向き観察研究', type: 'answer-yes' });
         type = '後ろ向き観察研究';
         badgeClass = 'badge-obs';
-        description = '既存の診療情報・データベースを用いた後ろ向き研究です。「人を対象とする生命科学・医学系研究に関する倫理指針」が適用されます。個人情報の適切な管理と匿名化が必要です。侵襲なしの場合、倫理審査は簡略審査の対象になる可能性があります。';
+        description = '審査区分は研究推進班へ確認してください。';
       } else {
         flowSteps.push({ text: 'いいえ（前向き収集あり）→ 前向き観察研究', type: 'answer-no' });
         type = '前向き観察研究';
         badgeClass = 'badge-obs';
-        description = '前向きにデータを収集する観察研究（コホート研究・横断研究等）です。「人を対象とする生命科学・医学系研究に関する倫理指針」が適用されます。研究参加者への十分なインフォームド・コンセントが必要です。';
+        description = '審査区分と同意手続きは研究推進班へ確認してください。';
       }
 
       if (funding === 'yes') {
@@ -517,8 +514,8 @@ function runClassification() {
         description += ' ⚠️ 企業（製薬・医療機器）からの資金提供がある場合、介入研究では臨床研究法上の特定臨床研究に該当する可能性があります。研究内容を改めて確認し、必要に応じて臨床研究支援室に相談してください。';
       }
     } else {
-      description = 'ステップ1に戻り、「介入を行いますか？」を選択してください。';
-      flowSteps = [{ text: '介入の有無が選択されていません。ステップ1に戻ってください。', type: 'question' }];
+      description = '「研究の基本情報」を開き、「介入を行いますか？」を選択してください。';
+      flowSteps = [{ text: '介入の有無が選択されていません。「研究の基本情報」で選択してください。', type: 'question' }];
     }
   }
 
@@ -546,7 +543,7 @@ function runClassification() {
 
       const result = document.createElement('div');
       result.className = 'flow-node result-node';
-      result.innerHTML = '🏁 判定結果：<strong>' + type + '</strong>';
+      result.innerHTML = '研究種別の候補：<strong>' + type + '</strong>';
       fc.appendChild(result);
     }
   }
@@ -876,7 +873,7 @@ function renderDocuments() {
 
   html += `
     <div class="doc-section">
-      <h4>📋 全研究共通（必須）</h4>
+      <h4>📋 よく使う書類</h4>
       <div class="doc-list">
         <div class="doc-item">
           <span class="doc-num">様式5</span>
@@ -888,12 +885,12 @@ function renderDocuments() {
               研究計画概略書
             </a>
           </span>
-          <span class="required">必須</span>
+          <span class="optional">候補</span>
         </div>
-        <div class="doc-item"><span class="doc-num">様式7</span><span>研究者の履歴書</span><span class="required">必須</span></div>
-        <div class="doc-item"><span class="doc-num">様式40</span><span>利益相反自己申告書</span><span class="required">必須</span></div>
-        <div class="doc-item"><span class="doc-num">様式29</span><span>誓約書</span><span class="required">必須</span></div>
-        <div class="doc-item"><span class="doc-num">研究計画書</span><span>詳細な研究プロトコル</span><span class="required">必須</span></div>
+        <div class="doc-item"><span class="doc-num">様式7</span><span>研究者の履歴書</span><span class="optional">候補</span></div>
+        <div class="doc-item"><span class="doc-num">様式40</span><span>利益相反自己申告書</span><span class="optional">候補</span></div>
+        <div class="doc-item"><span class="doc-num">様式29</span><span>誓約書</span><span class="optional">候補</span></div>
+        <div class="doc-item"><span class="doc-num">研究計画書</span><span>詳細な研究プロトコル</span><span class="optional">候補</span></div>
       </div>
     </div>`;
 
@@ -902,22 +899,22 @@ function renderDocuments() {
       <div class="doc-section">
         <h4>📋 後ろ向き観察研究（SCC内後向き観察研究用）</h4>
         <div class="doc-list">
-          <div class="doc-item"><span class="doc-num">様式8-3</span><span>臨床研究申請書（SCC内後向き観察研究用）</span><span class="required">必須</span></div>
-          <div class="doc-item"><span class="doc-num">様式6</span><span>分担者リスト</span><span class="required">必須</span></div>
+          <div class="doc-item"><span class="doc-num">様式8-3</span><span>臨床研究申請書（SCC内後向き観察研究用）</span><span class="optional">候補</span></div>
+          <div class="doc-item"><span class="doc-num">様式6</span><span>分担者リスト</span><span class="optional">候補</span></div>
           <div class="doc-item"><span class="doc-num">院内掲示文書</span><span>様式39 院内掲示文書（オプトアウト対応）</span><span class="optional">条件付</span></div>
         </div>
       </div>`;
   } else if (isRetrospective) {
-    html += '<div class="info-box">様式8-3はSCC内後向き観察研究用です。研究の実施施設を確認し、必要書類は臨床研究支援センターに確認してください。</div>';
+    html += '<div class="info-box">様式8-3はSCC内後向き観察研究用です。研究の実施施設を確認し、必要書類は研究推進班へ確認してください。</div>';
   } else if (type === '前向き観察研究') {
     html += `
       <div class="doc-section">
         <h4>📋 前向き観察研究</h4>
         <div class="doc-list">
-          <div class="doc-item"><span class="doc-num">様式8</span><span>臨床研究申請書（臨床研究IRB用）</span><span class="required">必須</span></div>
-          <div class="doc-item"><span class="doc-num">様式8-1</span><span>計画書作成者が配慮するべきポイントの申請者チェック表</span><span class="required">必須</span></div>
-          <div class="doc-item"><span class="doc-num">様式6</span><span>分担者リスト</span><span class="required">必須</span></div>
-          <div class="doc-item"><span class="doc-num">様式38</span><span>臨床研究への参加についての同意書（インフォームドコンセント）</span><span class="required">必須</span></div>
+          <div class="doc-item"><span class="doc-num">様式8</span><span>臨床研究申請書（臨床研究IRB用）</span><span class="optional">候補</span></div>
+          <div class="doc-item"><span class="doc-num">様式8-1</span><span>計画書作成者が配慮するべきポイントの申請者チェック表</span><span class="optional">候補</span></div>
+          <div class="doc-item"><span class="doc-num">様式6</span><span>分担者リスト</span><span class="optional">候補</span></div>
+          <div class="doc-item"><span class="doc-num">様式38</span><span>臨床研究への参加についての同意書（インフォームドコンセント）</span><span class="optional">候補</span></div>
           <div class="doc-item"><span class="doc-num">様式13</span><span>研究経費概算書</span><span class="optional">要確認</span></div>
         </div>
       </div>`;
@@ -928,12 +925,12 @@ function renderDocuments() {
       <div class="doc-section">
         <h4>📋 介入研究共通書類</h4>
         <div class="doc-list">
-          <div class="doc-item"><span class="doc-num">様式8</span><span>臨床研究申請書（臨床研究IRB用）</span><span class="required">必須</span></div>
-          <div class="doc-item"><span class="doc-num">様式8-1</span><span>計画書作成者チェック表</span><span class="required">必須</span></div>
-          <div class="doc-item"><span class="doc-num">様式6</span><span>分担者リスト</span><span class="required">必須</span></div>
-          <div class="doc-item"><span class="doc-num">様式38</span><span>インフォームドコンセント同意書</span><span class="required">必須</span></div>
-          <div class="doc-item"><span class="doc-num">様式13</span><span>研究経費概算書</span><span class="required">必須</span></div>
-          <div class="doc-item"><span class="doc-num">様式15</span><span>モニタリング申請書</span><span class="required">必須</span></div>
+          <div class="doc-item"><span class="doc-num">様式8</span><span>臨床研究申請書（臨床研究IRB用）</span><span class="optional">候補</span></div>
+          <div class="doc-item"><span class="doc-num">様式8-1</span><span>計画書作成者チェック表</span><span class="optional">候補</span></div>
+          <div class="doc-item"><span class="doc-num">様式6</span><span>分担者リスト</span><span class="optional">候補</span></div>
+          <div class="doc-item"><span class="doc-num">様式38</span><span>インフォームドコンセント同意書</span><span class="optional">候補</span></div>
+          <div class="doc-item"><span class="doc-num">様式13</span><span>研究経費概算書</span><span class="optional">候補</span></div>
+          <div class="doc-item"><span class="doc-num">様式15</span><span>モニタリング申請書</span><span class="optional">候補</span></div>
         </div>
       </div>`;
   }
@@ -942,13 +939,13 @@ function renderDocuments() {
     html += `
       <div class="doc-section">
         <h4>⚠️ 治験（企業治験・医師主導治験）追加書類</h4>
-        <div class="warn-box">治験はGCPが適用され、通常の臨床研究より大幅に多くの書類が必要です。治験統一書式（厚生労働省様式）を使用してください。</div>
+        <div class="warn-box">治験はGCPが適用され、通常の臨床研究より大幅に多くの書類が必要です。使用する様式は研究推進班へ確認してください。</div>
         <div class="doc-list">
-          <div class="doc-item"><span class="doc-num">治験統一書式</span><span>治験の依頼等に係る統一書式（厚生労働省様式）</span><span class="required">必須</span></div>
-          <div class="doc-item"><span class="doc-num">治験計画届</span><span>薬機法に基づく治験計画届（薬事規制当局へ）</span><span class="required">必須</span></div>
-          <div class="doc-item"><span class="doc-num">治験薬概要書</span><span>Investigator's Brochure（IB）</span><span class="required">必須</span></div>
-          <div class="doc-item"><span class="doc-num">様式18</span><span>被検者の安全等に関わる報告書</span><span class="required">必須</span></div>
-          <div class="doc-item"><span class="doc-num">様式20</span><span>重篤な有害事象等報告書</span><span class="required">必須</span></div>
+          <div class="doc-item"><span class="doc-num">治験統一書式</span><span>治験の依頼等に係る統一書式（厚生労働省様式）</span><span class="optional">候補</span></div>
+          <div class="doc-item"><span class="doc-num">治験計画届</span><span>薬機法に基づく治験計画届（薬事規制当局へ）</span><span class="optional">候補</span></div>
+          <div class="doc-item"><span class="doc-num">治験薬概要書</span><span>Investigator's Brochure（IB）</span><span class="optional">候補</span></div>
+          <div class="doc-item"><span class="doc-num">様式18</span><span>被検者の安全等に関わる報告書</span><span class="optional">候補</span></div>
+          <div class="doc-item"><span class="doc-num">様式20</span><span>重篤な有害事象等報告書</span><span class="optional">候補</span></div>
         </div>
       </div>`;
   }
@@ -956,7 +953,7 @@ function renderDocuments() {
   if (!type) {
     html += '<div class="info-box">研究種別を判定した後、研究種別ごとの書類を確認できます。</div>';
   } else if (type === '特定臨床研究') {
-    html += '<div class="info-box">特定臨床研究の提出先と必要様式は、臨床研究支援センターに確認してください。</div>';
+    html += '<div class="info-box">特定臨床研究の提出先と必要様式は、研究推進班へ確認してください。</div>';
   }
 
   const container = document.getElementById('documents-list-area');
@@ -1219,146 +1216,13 @@ function selectCalcTab(tab) {
 }
 
 // ── Schedule ──
-function generateSchedule() {
-  const input = document.getElementById('start-date');
-  const container = document.getElementById('schedule-area');
-  if (!container) return;
-
-  let committeeDate = null;
-  if (input && input.value) {
-    committeeDate = new Date(input.value);
-  } else {
-    container.innerHTML = '<div class="info-box">倫理委員会開催日を入力してください。</div>';
-    return;
-  }
-
-  function addDays(d, days) {
-    const nd = new Date(d);
-    nd.setDate(nd.getDate() + days);
-    return nd;
-  }
-
-  function addMonths(d, months) {
-    const nd = new Date(d);
-    const originalDate = nd.getDate();
-    nd.setMonth(nd.getMonth() + months);
-
-    if (nd.getDate() !== originalDate) {
-      nd.setDate(0);
-    }
-    return nd;
-  }
-
-  function fmt(d) {
-    const y = d.getFullYear();
-    const m = ('0' + (d.getMonth() + 1)).slice(-2);
-    const day = ('0' + d.getDate()).slice(-2);
-    return `${y}-${m}-${day}`;
-  }
-
-  const beforeMilestones = [
-    { phase: '準備開始', date: addMonths(committeeDate, -2), title: '研究構想・先行研究整理', desc: '研究テーマ・背景・目的の明確化、文献検索開始' },
-    { phase: '7週前', date: addDays(committeeDate, -49), title: '研究計画相談', desc: '臨床研究支援センターへ事前相談、様式5作成開始' },
-    { phase: '5週前', date: addDays(committeeDate, -35), title: '書類作成', desc: '研究計画書、説明文書、必要書類の整備' },
-    { phase: '3週前', date: addDays(committeeDate, -21), title: '提出準備', desc: '申請書最終確認、院内調整、提出準備' },
-    { phase: '委員会当日', date: committeeDate, title: '倫理委員会審査', desc: 'IRB/倫理審査委員会で審査' }
-  ];
-
-  const afterMilestones = [
-    { phase: '2週後', date: addDays(committeeDate, 14), title: 'IRB結果受領', desc: '承認・条件付き承認・修正指示への対応' },
-    { phase: '4週後', date: addDays(committeeDate, 28), title: '研究開始準備', desc: 'CRF整備、研究者説明、データ収集開始準備' },
-    { phase: '6週後', date: addDays(committeeDate, 42), title: '研究開始', desc: '同意取得・症例登録・データ収集開始' }
-  ];
-
-  const milestones = [...beforeMilestones, ...afterMilestones];
-
-  container.innerHTML = `
-    <div class="timeline">
-      ${milestones.map((m, i) => `
-        <div class="tl-item ${m.phase} ${i === milestones.length - 1 ? 'milestone' : ''}">
-          <div class="tl-week">${m.phase}<br>${fmt(m.date)}</div>
-          <div class="tl-title">${m.title}</div>
-          <div class="tl-desc">${m.desc}</div>
-        </div>
-      `).join('')}
-    </div>
-  `;
-}
-
-// ── Markdown → HTML ──
-function markdownToHtml(md) {
-  let html = md
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-
-  html = html.replace(/^### (.*)$/gim, '<h3>$1</h3>');
-  html = html.replace(/^## (.*)$/gim, '<h2>$1</h2>');
-  html = html.replace(/^# (.*)$/gim, '<h1>$1</h1>');
-  html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-  html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
-  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-  html = html.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
-  html = html.replace(/^- (.*)$/gim, '<li>$1</li>');
-  html = html.replace(/(<li>.*<\/li>)/gim, '<ul>$1</ul>');
-  html = html.replace(/\n{2,}/g, '</p><p>');
-  html = '<p>' + html + '</p>';
-  html = html.replace(/<p><\/p>/g, '');
-  html = html.replace(/<\/ul>\s*<ul>/g, '');
-  return html;
-}
-
-// ── AI Brushup ──
-function copyAiResult() {
-  const el = document.getElementById('ai-result');
-  if (!el) return;
-
-  const range = document.createRange();
-  range.selectNodeContents(el);
-  const sel = window.getSelection();
-  sel.removeAllRanges();
-  sel.addRange(range);
-
-  document.execCommand('copy');
-  sel.removeAllRanges();
-  alert('AI結果をクリップボードにコピーしました。');
-}
-
-function printAiResult() {
-  const el = document.getElementById('ai-result');
-  if (!el) return;
-
-  const win = window.open('', '_blank');
-  win.document.write('<html><head><title>ブラッシュアップ結果</title></head><body>');
-  win.document.write(el.innerHTML);
-  win.document.write('</body></html>');
-  win.document.close();
-  win.print();
-}
-
-function resetAi() {
-  const result = document.getElementById('ai-result');
-  const aibtns = document.getElementById('ai-btns');
-
-  if (result) {
-    result.innerHTML = '';
-    result.style.display = 'none';
-  }
-  if (aibtns) aibtns.style.display = 'none';
-
-  document.querySelectorAll('#panel-7 .checkbox-group input').forEach(c => {
-    c.checked = false;
-  });
-}
-
-// ── Print all ──
 function printAll() {
   window.print();
 }
 
 // ── 終了画面 ──
 function showEndScreen() {
-  if (!confirm('入力内容をリセットして終了しますか？')) return;
+  if (!confirm('この研究の入力内容、進捗、相談履歴をリセットして終了しますか？')) return;
   resetAllInputs();
 
   const endScreen = document.getElementById('endScreen');
@@ -1370,7 +1234,7 @@ function showEndScreen() {
 function restartFromEnd() {
   const endScreen = document.getElementById('endScreen');
   if (endScreen) endScreen.classList.remove('active');
-  goToStep(1);
+  ScatNav.showStage(null);
 }
 
 function resetAllInputs() {
@@ -1409,18 +1273,6 @@ function resetAllInputs() {
   const docs = document.getElementById('documents-list-area');
   if (docs) docs.innerHTML = '';
 
-  const sched = document.getElementById('schedule-area');
-  if (sched) sched.innerHTML = '';
-
-  const aiRes = document.getElementById('ai-result');
-  if (aiRes) {
-    aiRes.innerHTML = '';
-    aiRes.style.display = 'none';
-  }
-
-  const aibtns = document.getElementById('ai-btns');
-  if (aibtns) aibtns.style.display = 'none';
-
   updateNoveltyProgress();
   renderDbList();
 }
@@ -1428,6 +1280,7 @@ function resetAllInputs() {
 // ── Init ──
 window.addEventListener('DOMContentLoaded', () => {
   initialIdeaFields = collectIdeaFields();
+  ScatNav.init();
   restoreResearchIdeaData(loadResearchIdeaData() || {});
   renderDbList();
   bindAutoSave();
@@ -1587,7 +1440,7 @@ function sapCalcAdjusted() {
 
 function sapUpdateSampleSizeSummary() {
   const el = document.getElementById('sap-samplesize-summary');
-  el.textContent = calcResultSummary() || 'Step 3 で使用する方法の症例数を計算してください。';
+  el.textContent = calcResultSummary() || '症例数計算ツールで使用する方法の症例数を計算してください。';
   sapCalcAdjusted();
 }
 
@@ -1783,60 +1636,12 @@ ${extraInst}
   return prompt;
 }
 
-async function runAI() {
-  const theme = getVal('theme');
-  if (!theme) {
-    alert('研究テーマ（ステップ1）を入力してください。');
-    return;
-  }
-
-  const btn     = document.getElementById('brushup-btn') || document.querySelector('#panel-8 .btn-warn');
-  const loading = document.getElementById('ai-loading');
-  const result  = document.getElementById('ai-result');
-  const aibtns  = document.getElementById('ai-btns');
-
-  if (!loading || !result || !aibtns) return;
-
-  if (btn) btn.disabled = true;
-  loading.style.display = 'flex';
-  result.style.display = 'none';
-  aibtns.style.display = 'none';
-
-  const prompt = buildAIPrompt();
-
-  try {
-    const res = await fetch(GAS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.5, topP: 0.9, maxOutputTokens: 8192 }
-      })
-    });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error?.message || 'APIエラー ' + res.status);
-    }
-
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) throw new Error('レスポンスが空です。');
-
-    result.innerHTML = markdownToHtml(text);
-    result.style.display = 'block';
-    aibtns.style.display = 'flex';
-  } catch (e) {
-    result.innerHTML = `<div style="color:#f87171;">エラー: ${e.message}</div>`;
-    result.style.display = 'block';
-  } finally {
-    if (btn) btn.disabled = false;
-    loading.style.display = 'none';
-  }
-}
-
 function copyAiPrompt() {
   const prompt = buildAIPrompt();
+  if (!navigator.clipboard) {
+    window.prompt('以下のプロンプトをコピーしてください:', prompt);
+    return;
+  }
   navigator.clipboard.writeText(prompt).then(() => {
     alert('プロンプトをクリップボードにコピーしました。\nChatGPT・Claude等に貼り付けてご利用ください。');
   }).catch(() => {

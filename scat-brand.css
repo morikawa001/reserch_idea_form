@@ -1,0 +1,231 @@
+/* SCATのロゴと共通配色 */
+:root {
+  --brand-black: #080707;
+  --brand-charcoal: #201918;
+  --brand-paper: #fffdfb;
+  --brand-background: #f5f1ee;
+  --brand-border: #ded3cd;
+  --brand-ink: #271f1d;
+  --brand-muted: #685852;
+  --brand-accent: #a83221;
+  --brand-accent-dark: #872217;
+  --brand-accent-light: #fbeee7;
+  --brand-subtle: #f8e9d8;
+  --brand-gold: #ffc552;
+  --brand-orange: #fb8234;
+  --brand-red: #e44038;
+  --brand-gradient: linear-gradient(110deg, var(--brand-gold), var(--brand-orange) 47%, var(--brand-red));
+  --brand-font: 'Yu Gothic UI', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+}
+
+.scat-logo {
+  position: relative;
+  display: block;
+  inline-size: var(--brand-logo-width, 110px);
+  block-size: var(--brand-logo-height, 65px);
+  flex: 0 0 auto;
+  overflow: hidden;
+  background: #050505;
+}
+.scat-logo img {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: 136%;
+  block-size: auto;
+  max-inline-size: none;
+  transform: translate(-50%, -45%);
+}
+.scat-masthead {
+  color: #fff9f6;
+  background: var(--brand-black);
+  border-bottom: 3px solid transparent;
+  border-image: var(--brand-gradient) 1;
+  font-family: var(--brand-font);
+}
+.scat-masthead-title {
+  margin: 0;
+  color: inherit;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: .025em;
+  line-height: 1.35;
+}
+.scat-masthead :focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 3px; }
+
+/* ログイン */
+.scat-login {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 26px 16px;
+  color: var(--brand-ink);
+  background: radial-gradient(ellipse at 14% 95%, #47281e, transparent 58%), var(--brand-charcoal);
+  font-family: var(--brand-font);
+}
+.scat-login *, .scat-login *::before { box-sizing: border-box; }
+.scat-login-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  width: min(100%, 940px);
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--brand-paper);
+  box-shadow: 0 22px 75px #0007;
+}
+.scat-login-brand {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #050505;
+}
+.scat-login-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.scat-login-brand::after {
+  position: absolute;
+  content: '';
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--brand-gradient);
+}
+.scat-login-content { min-width: 0; padding: clamp(24px, 5vw, 50px); }
+.scat-login-content h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+  letter-spacing: .015em;
+  line-height: 1.28;
+  color: var(--brand-charcoal);
+}
+.scat-login-intro {
+  margin: 11px 0 24px;
+  color: var(--brand-muted);
+  font-size: .91rem;
+  line-height: 1.65;
+}
+.scat-login-field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: .92rem;
+  font-weight: 700;
+}
+.scat-login-field span {
+  color: var(--brand-muted);
+  font-size: .76rem;
+  font-weight: 400;
+}
+.scat-login-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--brand-border);
+  border-radius: 6px;
+  color: var(--brand-ink);
+  background: #fff;
+  font: 400 1rem var(--brand-font);
+}
+.scat-login-field input:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 1px;
+}
+.scat-login-date, .scat-login-note, .scat-login-error {
+  color: var(--brand-muted);
+  font-size: .8rem;
+  line-height: 1.6;
+}
+.scat-login-date { margin: 0 0 16px; }
+.scat-login-note { margin: 14px 0 0; }
+.scat-login-error { color: var(--brand-accent-dark); }
+.scat-login-error:empty { display: none; }
+.scat-login-submit {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 1px solid var(--brand-accent);
+  border-radius: 6px;
+  color: #fff;
+  background: var(--brand-accent);
+  font: 700 1rem var(--brand-font);
+  cursor: pointer;
+}
+.scat-login-submit:hover { background: var(--brand-accent-dark); }
+.scat-login-submit:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+.scat-login-footer {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--brand-border);
+  color: var(--brand-muted);
+  font-size: .75rem;
+  line-height: 1.55;
+}
+
+/* 帳票の操作画面。用紙内の書体と罫線は各様式の定義を使用する */
+.scat-form-page {
+  --bg: var(--brand-background);
+  --blue: var(--brand-accent);
+  --accent: var(--brand-accent);
+  --sub: var(--brand-muted);
+  background: var(--brand-background);
+}
+.scat-form-page .scat-masthead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 20px;
+}
+.scat-form-page .scat-logo {
+  --brand-logo-width: 94px;
+  --brand-logo-height: 57px;
+}
+.scat-form-page .topbar, .scat-form-page .panel { font-family: var(--brand-font); }
+.scat-form-page .topbar {
+  border-bottom-color: var(--brand-border);
+}
+.scat-form-page .panel {
+  background: var(--brand-paper);
+  border-color: var(--brand-border);
+}
+.scat-form-page .panel :is(h2, h3) {
+  color: var(--brand-accent-dark);
+  border-bottom-color: var(--brand-border);
+}
+.scat-form-page .panel :is(input, textarea, select) { border-color: var(--brand-border); }
+.scat-form-page .topbar a:not(.primary), .scat-form-page .topbar button:not(.primary) {
+  color: var(--brand-accent-dark);
+  background: var(--brand-paper);
+  border-color: var(--brand-border);
+}
+.scat-form-page .topbar a:not(.primary):hover, .scat-form-page .topbar button:not(.primary):hover {
+  background: var(--brand-accent-light);
+  border-color: var(--brand-accent);
+}
+.scat-form-page .topbar .primary:hover { background: var(--brand-accent-dark); }
+.scat-form-page .panel :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 1px;
+}
+
+@media (max-width: 640px) {
+  .scat-login { align-items: start; padding: 14px 10px; }
+  .scat-login-sheet { grid-template-columns: minmax(0, 1fr); }
+  .scat-login-brand { height: clamp(165px, 53vw, 220px); }
+  .scat-login-brand img {
+    position: absolute;
+    inset: 0;
+    width: min(100%, 430px);
+    height: 100%;
+    margin-inline: auto;
+    object-fit: cover;
+    object-position: 50% 43%;
+  }
+  .scat-login-content { padding: 21px; }
+  .scat-form-page .scat-masthead { padding-inline: 12px; }
+}
+@media print {
+  .scat-masthead { display: none !important; }
+  .scat-form-page { background: #fff; }
+}
