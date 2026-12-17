@@ -12,6 +12,10 @@ const ScatNav = (() => {
     { title: '論文化', advice: '相談可', tools: [5, 8] },
     { title: '臨床実装', advice: '次の研究へ', tools: [1, 5] }
   ];
+  const BACKPLAN = {
+    3: { label: '倫理審査', days: { 1: 56, 2: 28 } },
+    6: { label: '学会発表', days: { 1: 112, 2: 84, 3: 63, 4: 42, 5: 21 } }
+  };
   const TOOL_LABELS = {
     1: '研究の基本情報', 2: '研究種別の確認', 3: '症例数計算', 4: '統計解析計画',
     5: '先行研究', 6: '必要書類', 8: 'ブラッシュアップ'
@@ -57,14 +61,27 @@ const ScatNav = (() => {
     return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : '';
   }
 
-  function cleanStage(source) {
+  function cleanStage(source, stage) {
     const days = text(source?.preparationDays);
-    return {
+    const targetDate = date(source?.targetDate);
+    const record = {
       progress: choice(source?.progress, PROGRESS),
-      targetDate: date(source?.targetDate),
+      targetDate,
       actualDate: date(source?.actualDate),
       preparationDays: /^\d+$/.test(days) && Number(days) <= 36500 ? days : ''
     };
+    const anchor = source?.targetDateAnchor;
+    if (targetDate && [3, 6].includes(anchor) && stage < anchor) record.targetDateAnchor = Number(anchor);
+
+    const defaults = BACKPLAN[stage]?.days || {};
+    const leadDays = {};
+    for (const [key, defaultDays] of Object.entries(defaults)) {
+      const rawDays = source?.leadDays?.[key];
+      const number = typeof rawDays === 'number' || typeof rawDays === 'string' ? Number(rawDays) : NaN;
+      if (Number.isInteger(number) && number >= 1 && number <= 36500 && number !== defaultDays) leadDays[key] = number;
+    }
+    if (Object.keys(leadDays).length) record.leadDays = leadDays;
+    return record;
   }
 
   function cleanEthics(source) {
@@ -160,7 +177,7 @@ const ScatNav = (() => {
       currentStage: knownStage(data?.currentStage),
       goal: knownGoal(data?.goal),
       question: text(data?.question),
-      stages: STAGES.map((_, index) => cleanStage(stages[index])),
+      stages: STAGES.map((_, index) => cleanStage(stages[index], index + 1)),
       consultations: consultations.map(cleanConsultation).filter(entry => entry.stage && entry.content),
       ethics: cleanEthics(data?.ethics ?? { meetingDate: previousMeetingDate })
     };
@@ -233,8 +250,105 @@ const ScatNav = (() => {
       else button.removeAttribute('aria-current');
 
       button.querySelector('.scat-step-meta').textContent = stageStatusLabels(stage).join(' ／ ');
+      const record = state.stages[stage - 1];
+      const target = button.querySelector('.scat-step-target');
+      const reviewDate = stage === 3 ? state.ethics.meetingDate : '';
+      target.hidden = !reviewDate && !record.targetDate;
+      target.textContent = reviewDate
+        ? '審査予定日：' + reviewDate + (state.ethics.meetingStatus === 'confirmed' ? '（確認済み）' : '（未確認）')
+        : (record.targetDateAnchor ? '仮の目標日：' : '目標日：') + record.targetDate;
       button.querySelector('.scat-step-consultation-date').textContent = '相談日：' + (latestDates.get(stage) || '未定');
     }
+  }
+
+  // 倫理審査の日付を優先し、学会発表の逆算結果を審査予定日には転記しない。
+  function scheduleAnchors() {
+    const ethicsTarget = state.stages[2];
+    return {
+      3: state.ethics.meetingDate || (!ethicsTarget.targetDateAnchor ? ethicsTarget.targetDate : ''),
+      6: state.stages[5].targetDate
+    };
+  }
+
+  function leadDaysFor(anchor, stage) {
+    return state.stages[anchor - 1].leadDays?.[stage] ?? BACKPLAN[anchor].days[stage];
+  }
+
+  function dateBefore(day, days) {
+    const result = new Date(day + 'T00:00:00Z');
+    result.setUTCDate(result.getUTCDate() - Number(days));
+    return result.getUTCFullYear() >= 1 ? result.toISOString().slice(0, 10) : '';
+  }
+
+  function updateScheduledDates() {
+    const anchors = scheduleAnchors();
+    state.stages.slice(0, 5).forEach((record, index) => {
+      const stage = index + 1;
+      if (record.actualDate || record.progress === 'done' || (record.targetDate && !record.targetDateAnchor)) return;
+
+      const anchor = stage < 3 && anchors[3] ? 3 : 6;
+      let estimate = anchors[anchor] ? dateBefore(anchors[anchor], leadDaysFor(anchor, stage)) : '';
+      if ((stage === 3 && state.ethics.meetingDate) || (stage >= 4 && anchors[3] && estimate <= anchors[3])) estimate = '';
+
+      record.targetDate = estimate;
+      if (estimate) record.targetDateAnchor = anchor;
+      else delete record.targetDateAnchor;
+    });
+  }
+
+  function renderTargetDateGuide() {
+    const record = state.stages[viewedStage - 1];
+    el('scat-target-label').textContent = viewedStage === 6 ? '目標日（学会発表日）' : '目標日（予定）';
+    el('scat-target-hint').textContent = viewedStage === 3
+      ? '審査予定日を入力すると、その日付が逆算に優先されます。'
+      : 'このステップを終えたい日';
+    const source = el('scat-target-source');
+    source.hidden = !record.targetDateAnchor;
+    source.textContent = record.targetDateAnchor
+      ? BACKPLAN[record.targetDateAnchor].label + 'から逆算した仮の日付です。直接編集できます。'
+      : '';
+  }
+
+  function renderScheduleSettings() {
+    const plan = BACKPLAN[viewedStage];
+    el('scat-schedule-settings').hidden = !plan;
+    const fields = el('scat-schedule-fields');
+    fields.replaceChildren();
+    if (!plan) return;
+
+    el('scat-schedule-offsets').open = false;
+    el('scat-schedule-summary').textContent = viewedStage === 3
+      ? '審査予定日（未入力の場合はこのステップの目標日）から、ステップ1・2の仮の目標日を入れます。'
+      : '学会発表日から、ステップ1〜5の仮の目標日を入れます。ステップ1・2は倫理審査の日付を優先します。';
+    for (const [key, value] of Object.entries(plan.days)) {
+      const label = document.createElement('label');
+      label.className = 'scat-field';
+      label.textContent = stageTitle(Number(key)) + '（何日前）';
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.name = 'lead' + key;
+      input.min = '1';
+      input.max = '36500';
+      input.step = '1';
+      input.value = leadDaysFor(viewedStage, key);
+      input.placeholder = String(value);
+      label.appendChild(input);
+      fields.appendChild(label);
+    }
+    renderScheduleResult();
+  }
+
+  function renderScheduleResult() {
+    if (!BACKPLAN[viewedStage]) return;
+    const anchors = scheduleAnchors();
+    const counted = state.stages.filter(record => record.targetDateAnchor === viewedStage).length;
+    const messages = [];
+    if (anchors[viewedStage]) messages.push('この日付から逆算した仮の目標日：' + counted + '件');
+    if (viewedStage === 6 && anchors[3] && anchors[6] &&
+        [4, 5].some(stage => dateBefore(anchors[6], leadDaysFor(6, stage)) <= anchors[3])) {
+      messages.push('審査予定日以前になるデータ収集・解析の仮の日付は空欄にします。日程を見直してください。');
+    }
+    el('scat-schedule-result').textContent = messages.join(' ');
   }
 
   function renderPreparationPlan() {
@@ -244,10 +358,8 @@ const ScatNav = (() => {
       result.textContent = '目標日と準備期間を入れると、準備開始日の案を表示します。';
       return;
     }
-    const start = new Date(targetDate + 'T00:00:00Z');
-    start.setUTCDate(start.getUTCDate() - Number(preparationDays));
-    result.textContent = start.getUTCFullYear() >= 1
-      ? '準備開始日の案：' + start.toISOString().slice(0, 10)
+    const start = dateBefore(targetDate, preparationDays);
+    result.textContent = start ? '準備開始日の案：' + start
       : 'この準備期間では開始日を算出できません。';
   }
 
@@ -397,6 +509,8 @@ const ScatNav = (() => {
     setFields(stageForm, state.stages[viewedStage - 1]);
     stageForm.querySelector('.scat-plan').open = state.stages[viewedStage - 1].preparationDays !== '';
     renderPreparationPlan();
+    renderTargetDateGuide();
+    renderScheduleSettings();
 
     const ethics = getForm('ethics');
     ethics.hidden = viewedStage !== 3;
@@ -419,7 +533,24 @@ const ScatNav = (() => {
 
   function saveStage(form, announce = false) {
     if (!viewedStage || !form.checkValidity()) return;
-    state.stages[viewedStage - 1] = cleanStage(readForm(form));
+    const input = readForm(form);
+    const previous = state.stages[viewedStage - 1];
+    const leadDays = Object.fromEntries(Object.keys(BACKPLAN[viewedStage]?.days || {})
+      .map(key => [key, input['lead' + key]]));
+    const record = cleanStage({
+      ...input,
+      leadDays,
+      targetDateAnchor: previous.targetDate === input.targetDate ? previous.targetDateAnchor : undefined
+    }, viewedStage);
+    state.stages[viewedStage - 1] = record;
+    if (BACKPLAN[viewedStage] && (previous.targetDate !== record.targetDate
+        || JSON.stringify(previous.leadDays) !== JSON.stringify(record.leadDays))) {
+      updateScheduledDates();
+      field(form, 'targetDate').value = record.targetDate;
+    }
+    renderPreparationPlan();
+    renderTargetDateGuide();
+    renderScheduleResult();
     renderStageList();
     el('scat-stage-status').textContent = stageStatusLabels(viewedStage).join(' ／ ');
     persist(announce ? '進捗と日程を保存しました。' : '');
@@ -427,10 +558,19 @@ const ScatNav = (() => {
 
   function saveEthics(form, announce = false) {
     const input = readForm(form);
-    if (input.meetingDate !== state.ethics.meetingDate) field(form, 'meetingStatus').value = '';
+    const meetingChanged = input.meetingDate !== state.ethics.meetingDate;
+    if (meetingChanged) field(form, 'meetingStatus').value = '';
     if (input.deadlineDate !== state.ethics.deadlineDate) field(form, 'deadlineStatus').value = '';
     updateDateConfirmationOptions();
     state.ethics = cleanEthics(readForm(form));
+    if (meetingChanged) {
+      updateScheduledDates();
+      field(getForm('stage'), 'targetDate').value = state.stages[2].targetDate;
+      renderPreparationPlan();
+      renderTargetDateGuide();
+      renderScheduleResult();
+      renderStageList();
+    }
     persist(announce ? '審査日程と実施手続きを保存しました。' : '');
   }
 
@@ -467,7 +607,9 @@ const ScatNav = (() => {
       const face = document.createElement('span');
       face.className = 'scat-step-face';
       face.dataset.stageColor = number;
-      face.append(ordinal, arrow, label, meta);
+      const target = document.createElement('span');
+      target.className = 'scat-step-target';
+      face.append(ordinal, arrow, label, meta, target);
       const consultation = document.createElement('span');
       consultation.className = 'scat-step-consultation';
       const dateLabel = document.createElement('span');
@@ -510,10 +652,7 @@ const ScatNav = (() => {
     });
 
     const stageForm = getForm('stage');
-    stageForm.addEventListener('input', () => {
-      renderPreparationPlan();
-      saveStage(stageForm);
-    });
+    stageForm.addEventListener('input', () => saveStage(stageForm));
     stageForm.addEventListener('submit', event => {
       event.preventDefault();
       saveStage(stageForm, true);

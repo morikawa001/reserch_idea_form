@@ -35,10 +35,8 @@
   transform: translate(-50%, -45%);
 }
 .scat-masthead {
-  color: var(--brand-charcoal);
-  background: var(--brand-background);
-  border-bottom: 3px solid transparent;
-  border-image: var(--brand-gradient) 1;
+  color: #fff;
+  background: #000;
   font-family: var(--brand-font);
 }
 .scat-masthead-title {
@@ -49,7 +47,7 @@
   letter-spacing: .025em;
   line-height: 1.35;
 }
-.scat-masthead :focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+.scat-masthead :focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 3px; }
 
 /* ログイン */
 .scat-login {

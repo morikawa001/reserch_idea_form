@@ -20,8 +20,10 @@
   </div>
   <div class="header-actions">
     <span class="user-chip" id="paperUser"></span>
-    <a class="paper-csv" href="#" onclick="downloadCSV();return false;">CSV出力</a>
-    <a class="paper-csv" href="#" onclick="openCsvPicker();return false;">CSV読込</a>
+    <div class="scat-csv-actions" role="group" aria-label="CSVファイルの保存と読み込み">
+      <button type="button" class="paper-csv paper-csv-export" onclick="downloadCSV()"><span aria-hidden="true">↓</span> CSV出力</button>
+      <button type="button" class="paper-csv" onclick="openCsvPicker()"><span aria-hidden="true">↑</span> CSV読込</button>
+    </div>
     <a class="paper-logout" href="#" onclick="ResearchAuth.logout();return false;">ログアウト</a>
   </div>
 </header>
@@ -135,8 +137,18 @@
               <option value="done">完了</option>
             </select>
           </label>
-          <label class="scat-field">目標日（予定） <input type="date" name="targetDate" aria-describedby="scat-target-hint"><small class="scat-hint" id="scat-target-hint">このステップを終えたい日</small></label>
+          <label class="scat-field"><span id="scat-target-label">目標日（予定）</span><input type="date" name="targetDate" aria-describedby="scat-target-hint scat-target-source"><small class="scat-hint" id="scat-target-hint">このステップを終えたい日</small><small class="scat-target-source" id="scat-target-source" hidden></small></label>
           <label class="scat-field">実績日（実際） <input type="date" name="actualDate" aria-describedby="scat-actual-hint"><small class="scat-hint" id="scat-actual-hint">このステップを実際に終えた日</small></label>
+        </div>
+        <div id="scat-schedule-settings" class="scat-backplan" hidden>
+          <p class="scat-note" id="scat-schedule-summary"></p>
+          <p class="scat-note">手入力した目標日、実績日、完了済みステップの日程は保持します。</p>
+          <details id="scat-schedule-offsets">
+            <summary>逆算に使う準備日数を調整</summary>
+            <p class="scat-note">基準日から何日前を仮の目標日にするかを指定します。</p>
+            <div class="scat-fields" id="scat-schedule-fields"></div>
+          </details>
+          <p class="scat-schedule-result" id="scat-schedule-result" role="status"></p>
         </div>
         <details class="scat-plan">
           <summary>目標日から準備開始日を逆算</summary>
@@ -153,7 +165,7 @@
         <h3>審査日程と実施手続き</h3>
         <p class="scat-note">審査予定日・提出期限・審査区分は研究推進班へ確認してください。日付を入力し、確認できた項目だけ「確認済み」にします。倫理審査の承認と院内での実施許可はそれぞれ記録します。</p>
         <div class="scat-fields">
-          <label class="scat-field">審査予定日 <input type="date" name="meetingDate"></label>
+          <label class="scat-field">審査予定日 <input type="date" name="meetingDate" aria-describedby="scat-review-plan-hint"><small class="scat-hint" id="scat-review-plan-hint">日付を入れると、ステップ1・2の仮の目標日が入ります。</small></label>
           <label class="scat-field">審査予定日の確認
             <select name="meetingStatus"><option value="">未確認</option><option value="confirmed">確認済み</option></select>
           </label>

@@ -42,7 +42,7 @@ header.scat-masthead {
 }
 .scat-masthead p {
   font-size: .76rem;
-  color: var(--text-sub);
+  color: #ededed;
   margin-top: 4px;
   letter-spacing: .03em;
 }
@@ -53,24 +53,32 @@ header.scat-masthead {
   gap: 8px;
   flex-wrap: wrap;
 }
-.user-chip, .paper-csv, .paper-logout {
-  font-size: .79rem;
-  line-height: 1.45;
-  letter-spacing: .015em;
+.user-chip, .paper-logout { font-size: .83rem; color: #fff; }
+.user-chip { overflow-wrap: anywhere; }
+.scat-csv-actions { display: flex; gap: 8px; }
+.paper-csv {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 8px 17px;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  background: #fff;
+  color: #161210;
+  font: 700 1rem var(--brand-font);
+  white-space: nowrap;
+  cursor: pointer;
 }
-.user-chip {
-  color: var(--text-sub);
-  overflow-wrap: anywhere;
+.paper-csv-export { background: var(--brand-gold); border-color: var(--brand-gold); }
+.paper-csv:hover { background: #fff0cb; }
+.paper-logout {
+  padding: 7px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.paper-csv, .paper-logout {
-  color: var(--brand-accent-dark);
-  text-decoration: none;
-  padding: 7px 11px;
-  border-radius: 5px;
-}
-.paper-csv { border: 1px solid var(--border); background: #fff; }
-.paper-csv:hover, .paper-logout:hover { background: var(--primary-light); border-color: var(--primary); }
-.paper-logout { text-decoration: underline; text-underline-offset: 3px; }
+.paper-logout:hover { color: var(--brand-gold); }
 
 /* ── CSV読み込み ── */
 .csv-import-card { margin-bottom: 18px; }
@@ -1077,6 +1085,12 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
 .scat-plan summary { padding: 5px 0; }
 .scat-plan .scat-field { max-width: 155px; }
 #scat-plan-result { color: var(--primary); font-size: .9rem; padding-bottom: 5px; }
+.scat-target-source, .scat-step-target { font-size: .78rem; font-weight: 700; }
+.scat-step-target { grid-column: 1 / -1; }
+.scat-target-source, .scat-schedule-result { color: var(--brand-accent-dark); }
+.scat-stage .scat-backplan { padding: 7px 12px 10px; margin: 8px 0 14px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff9f4; }
+.scat-schedule-result { margin-top: 5px; font-size: .86rem; font-weight: 600; }
+.scat-backplan summary { cursor: pointer; font-weight: 700; }
 .scat-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .scat-actions a { text-decoration: none; }
 .scat-consultation {
@@ -1103,7 +1117,9 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
 @media (max-width: 720px) {
   .scat-masthead { flex-wrap: wrap; row-gap: 8px; }
   .scat-masthead .scat-logo { --brand-logo-width: 92px; --brand-logo-height: 56px; }
-  .scat-masthead .header-actions { margin-left: 0; width: 100%; }
+  .scat-masthead .header-actions { margin-left: 0; width: 100%; display: grid; grid-template-columns: 1fr auto; }
+  .scat-csv-actions { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .user-chip { padding: 3px 0; }
   .scat-navigation ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .scat-step-face { padding: 9px; gap: 4px 6px; }
   .scat-step-consultation { padding: 6px 9px; }
