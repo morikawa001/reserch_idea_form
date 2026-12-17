@@ -1067,6 +1067,9 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
   color: #30240f;
 }
 .scat-consultation :is(h3, .scat-note, .scat-hint) { color: inherit; }
+#scat-consultation-form input[name="date"] { color: #111; }
+#scat-consultation-form input[name="date"][data-suggested] { color: #736762; }
+#scat-confirm-suggested-date { padding: 5px 9px; font-size: .8rem; }
 .scat-consultations { display: grid; gap: 10px; margin-top: 13px; }
 .scat-consultations > li {
   padding: 12px;

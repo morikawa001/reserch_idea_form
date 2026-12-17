@@ -287,7 +287,10 @@
         <p class="scat-note">相談したことを簡単にまとめ、「相談記録を追加」を押してください。相談のたびに記録を追加できます。</p>
         <form id="scat-consultation-form">
           <div class="scat-fields">
-            <label class="scat-field">相談日（任意） <input type="date" name="date" aria-describedby="scat-consulted-hint"><small class="scat-hint" id="scat-consulted-hint">実際に相談した日</small></label>
+            <div>
+              <label class="scat-field">相談日（任意） <input type="date" name="date" aria-describedby="scat-consulted-hint"><small class="scat-hint" id="scat-consulted-hint">実際に相談した日</small></label>
+              <button type="button" class="btn btn-secondary" id="scat-confirm-suggested-date" hidden>この日を相談日にする</button>
+            </div>
             <label class="scat-field">次回確認日（任意） <input type="date" name="followUp" aria-describedby="scat-followup-hint"><small class="scat-hint" id="scat-followup-hint">次の相談や確認を予定している日</small></label>
           </div>
           <label class="scat-field">相談内容（必須） <textarea name="content" placeholder="例：研究対象と評価項目について相談した" required></textarea></label>

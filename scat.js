@@ -213,7 +213,7 @@ const ScatNav = (() => {
     editingConsultation = null;
     viewedStage = null;
     setFields(getForm('setup'), { ...state, theme: el('theme').value });
-    setFields(getForm('consultation'), {});
+    setConsultationFields({});
     updateConsultationEditor();
     el('scat-setup').open = false;
     showHome(false);
@@ -221,7 +221,7 @@ const ScatNav = (() => {
 
   function hasWorkingData() {
     const setup = readForm(getForm('setup'));
-    const consultation = readForm(getForm('consultation'));
+    const consultation = readConsultationDraft(getForm('consultation'));
     return Boolean(state.currentStage || state.goal || state.question || state.consultations.length
       || Object.values(state.ethics).some(Boolean)
       || state.stages.some(stage => Object.values(stage).some(Boolean))
@@ -379,14 +379,53 @@ const ScatNav = (() => {
     el('scat-schedule-result').textContent = messages.join(' ');
   }
 
+  function readConsultationDraft(form) {
+    const draft = readForm(form);
+    if (field(form, 'date').hasAttribute('data-suggested')) draft.date = '';
+    return draft;
+  }
+
+  function setConsultationFields(values) {
+    const form = getForm('consultation');
+    field(form, 'date').removeAttribute('data-suggested');
+    setFields(form, values);
+  }
+
+  function preparationStartDate(record) {
+    return record?.targetDate && record.preparationDays !== ''
+      ? dateBefore(record.targetDate, record.preparationDays)
+      : '';
+  }
+
+  function renderConsultationDateHint() {
+    const input = field(getForm('consultation'), 'date');
+    const suggested = input.hasAttribute('data-suggested');
+    el('scat-consulted-hint').textContent = suggested
+      ? '準備開始日から入れた仮の日付です。実際の相談日を入力してください。'
+      : '実際に相談した日';
+    el('scat-confirm-suggested-date').hidden = !suggested;
+  }
+
+  function showSuggestedConsultationDate(start) {
+    const input = field(getForm('consultation'), 'date');
+    if (!input.value || input.hasAttribute('data-suggested')) {
+      const suggested = editingConsultation === null ? start : '';
+      input.value = suggested;
+      input.toggleAttribute('data-suggested', Boolean(suggested));
+    }
+    renderConsultationDateHint();
+  }
+
   function renderPreparationPlan() {
-    const {targetDate, preparationDays} = cleanStage(readForm(getForm('stage')));
+    const record = cleanStage(readForm(getForm('stage')));
+    const {targetDate, preparationDays} = record;
+    const start = preparationStartDate(record);
+    showSuggestedConsultationDate(start);
     const result = el('scat-plan-result');
     if (!targetDate || preparationDays === '') {
       result.textContent = '目標日と準備期間を入れると、準備開始日の案を表示します。';
       return;
     }
-    const start = dateBefore(targetDate, preparationDays);
     result.textContent = start ? '準備開始日の案：' + start
       : 'この準備期間では開始日を算出できません。';
   }
@@ -434,6 +473,7 @@ const ScatNav = (() => {
   function updateConsultationEditor() {
     el('scat-save-consultation').textContent = editingConsultation === null ? '相談記録を追加' : '変更を保存';
     el('scat-cancel-consultation').hidden = editingConsultation === null;
+    showSuggestedConsultationDate(preparationStartDate(state.stages[viewedStage - 1]));
   }
 
   function renderConsultations() {
@@ -456,7 +496,7 @@ const ScatNav = (() => {
       const button = makeButton('編集', 'btn btn-secondary', () => {
         editingConsultation = index;
         const form = getForm('consultation');
-        setFields(form, entry);
+        setConsultationFields(entry);
         updateConsultationEditor();
         field(form, 'content').focus();
       });
@@ -502,7 +542,7 @@ const ScatNav = (() => {
       return;
     }
     if (viewedStage && viewedStage !== nextStage) {
-      const draft = readForm(consultation);
+      const draft = readConsultationDraft(consultation);
       if (Object.values(draft).some(Boolean)) {
         consultationDrafts.set(viewedStage, { draft, editingConsultation });
       } else {
@@ -512,11 +552,10 @@ const ScatNav = (() => {
     if (nextStage !== viewedStage) {
       const savedDraft = consultationDrafts.get(nextStage);
       editingConsultation = savedDraft?.editingConsultation ?? null;
-      setFields(consultation, savedDraft?.draft || {});
+      viewedStage = nextStage;
+      setConsultationFields(savedDraft?.draft || {});
       updateConsultationEditor();
     }
-    viewedStage = nextStage;
-
     el('scat-dashboard').hidden = false;
     el('scat-tools').hidden = true;
     el('scat-home').hidden = true;
@@ -635,7 +674,7 @@ const ScatNav = (() => {
       draft.editingConsultation = index === -1 ? null : index;
     }
     editingConsultation = null;
-    setFields(getForm('consultation'), {});
+    setConsultationFields({});
     updateConsultationEditor();
     showStage(stage);
     persist('「' + title + '」の入力をクリアしました。');
@@ -733,16 +772,27 @@ const ScatNav = (() => {
     });
 
     const consultation = getForm('consultation');
+    const consultationDate = field(consultation, 'date');
+    const useEnteredDate = () => {
+      consultationDate.removeAttribute('data-suggested');
+      renderConsultationDateHint();
+    };
+    consultationDate.addEventListener('input', useEnteredDate);
+    consultationDate.addEventListener('change', useEnteredDate);
+    el('scat-confirm-suggested-date').addEventListener('click', () => {
+      useEnteredDate();
+      consultationDate.focus();
+    });
     consultation.addEventListener('input', event => event.target.setCustomValidity(''));
     consultation.addEventListener('submit', event => {
       event.preventDefault();
       if (!viewedStage || !requireText(field(consultation, 'content'))) return;
-      const entry = cleanConsultation({ ...readForm(consultation), stage: viewedStage });
+      const entry = cleanConsultation({ ...readConsultationDraft(consultation), stage: viewedStage });
       if (editingConsultation === null) state.consultations.push(entry);
       else state.consultations[editingConsultation] = entry;
       editingConsultation = null;
       consultationDrafts.delete(viewedStage);
-      setFields(consultation, {});
+      setConsultationFields({});
       updateConsultationEditor();
       renderConsultations();
       renderOverview();
@@ -751,7 +801,7 @@ const ScatNav = (() => {
     el('scat-cancel-consultation').addEventListener('click', () => {
       editingConsultation = null;
       consultationDrafts.delete(viewedStage);
-      setFields(consultation, {});
+      setConsultationFields({});
       updateConsultationEditor();
     });
   }
