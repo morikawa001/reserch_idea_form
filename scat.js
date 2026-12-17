@@ -13,8 +13,7 @@ const ScatNav = (() => {
     { title: '臨床実装', advice: '次の研究へ', tools: [5] }
   ];
   const BACKPLAN = {
-    3: { label: '倫理審査', days: { 1: 56, 2: 28 } },
-    6: { label: '学会発表', days: { 1: 112, 2: 84, 3: 63, 4: 42, 5: 21 } }
+    3: { label: '倫理審査', days: { 1: 56, 2: 28 } }
   };
   const TOOL_LABELS = {
     2: '研究種別の確認', 3: '症例数計算', 4: '統計解析計画',
@@ -63,7 +62,8 @@ const ScatNav = (() => {
 
   function cleanStage(source, stage) {
     const days = text(source?.preparationDays);
-    const targetDate = date(source?.targetDate);
+    // 旧版の学会発表日から逆算した仮日だけを、保存データやCSVの復元時に除く。
+    const targetDate = source?.targetDateAnchor === 6 ? '' : date(source?.targetDate);
     const record = {
       progress: choice(source?.progress, PROGRESS),
       targetDate,
@@ -71,7 +71,7 @@ const ScatNav = (() => {
       preparationDays: /^\d+$/.test(days) && Number(days) <= 36500 ? days : ''
     };
     const anchor = source?.targetDateAnchor;
-    if (targetDate && [3, 6].includes(anchor) && stage < anchor) record.targetDateAnchor = Number(anchor);
+    if (targetDate && anchor === 3 && stage < 3) record.targetDateAnchor = anchor;
 
     const defaults = BACKPLAN[stage]?.days || {};
     const leadDays = {};
@@ -289,17 +289,12 @@ const ScatNav = (() => {
     }
   }
 
-  // 倫理審査の日付を優先し、学会発表の逆算結果を審査予定日には転記しない。
-  function scheduleAnchors() {
-    const ethicsTarget = state.stages[2];
-    return {
-      3: state.ethics.meetingDate || (!ethicsTarget.targetDateAnchor ? ethicsTarget.targetDate : ''),
-      6: state.stages[5].targetDate
-    };
+  function ethicsScheduleDate() {
+    return state.ethics.meetingDate || state.stages[2].targetDate;
   }
 
-  function leadDaysFor(anchor, stage) {
-    return state.stages[anchor - 1].leadDays?.[stage] ?? BACKPLAN[anchor].days[stage];
+  function ethicsLeadDaysFor(stage) {
+    return state.stages[2].leadDays?.[stage] ?? BACKPLAN[3].days[stage];
   }
 
   function dateBefore(day, days) {
@@ -309,17 +304,12 @@ const ScatNav = (() => {
   }
 
   function updateScheduledDates() {
-    const anchors = scheduleAnchors();
-    state.stages.slice(0, 5).forEach((record, index) => {
-      const stage = index + 1;
+    const reviewDate = ethicsScheduleDate();
+    state.stages.slice(0, 2).forEach((record, index) => {
       if (record.actualDate || record.progress === 'done' || (record.targetDate && !record.targetDateAnchor)) return;
 
-      const anchor = stage < 3 && anchors[3] ? 3 : 6;
-      let estimate = anchors[anchor] ? dateBefore(anchors[anchor], leadDaysFor(anchor, stage)) : '';
-      if ((stage === 3 && state.ethics.meetingDate) || (stage >= 4 && anchors[3] && estimate <= anchors[3])) estimate = '';
-
-      record.targetDate = estimate;
-      if (estimate) record.targetDateAnchor = anchor;
+      record.targetDate = reviewDate ? dateBefore(reviewDate, ethicsLeadDaysFor(index + 1)) : '';
+      if (record.targetDate) record.targetDateAnchor = 3;
       else delete record.targetDateAnchor;
     });
   }
@@ -345,9 +335,7 @@ const ScatNav = (() => {
     if (!plan) return;
 
     el('scat-schedule-offsets').open = false;
-    el('scat-schedule-summary').textContent = viewedStage === 3
-      ? '審査予定日（未入力の場合はこのステップの目標日）から、ステップ1・2の仮の目標日を入れます。'
-      : '学会発表日から、ステップ1〜5の仮の目標日を入れます。ステップ1・2は倫理審査の日付を優先します。';
+    el('scat-schedule-summary').textContent = '審査予定日（未入力の場合はこのステップの目標日）から、ステップ1・2の仮の目標日を入れます。';
     for (const [key, value] of Object.entries(plan.days)) {
       const label = document.createElement('label');
       label.className = 'scat-field';
@@ -358,7 +346,7 @@ const ScatNav = (() => {
       input.min = '1';
       input.max = '36500';
       input.step = '1';
-      input.value = leadDaysFor(viewedStage, key);
+      input.value = ethicsLeadDaysFor(key);
       input.placeholder = String(value);
       label.appendChild(input);
       fields.appendChild(label);
@@ -367,16 +355,11 @@ const ScatNav = (() => {
   }
 
   function renderScheduleResult() {
-    if (!BACKPLAN[viewedStage]) return;
-    const anchors = scheduleAnchors();
-    const counted = state.stages.filter(record => record.targetDateAnchor === viewedStage).length;
-    const messages = [];
-    if (anchors[viewedStage]) messages.push('この日付から逆算した仮の目標日：' + counted + '件');
-    if (viewedStage === 6 && anchors[3] && anchors[6] &&
-        [4, 5].some(stage => dateBefore(anchors[6], leadDaysFor(6, stage)) <= anchors[3])) {
-      messages.push('審査予定日以前になるデータ収集・解析の仮の日付は空欄にします。日程を見直してください。');
-    }
-    el('scat-schedule-result').textContent = messages.join(' ');
+    if (viewedStage !== 3) return;
+    const count = state.stages.filter(record => record.targetDateAnchor === 3).length;
+    el('scat-schedule-result').textContent = ethicsScheduleDate()
+      ? 'この日付から逆算した仮の目標日：' + count + '件'
+      : '';
   }
 
   function readConsultationDraft(form) {

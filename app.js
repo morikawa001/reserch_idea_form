@@ -1247,7 +1247,12 @@ function clearAllResearchInputs() {
 window.addEventListener('DOMContentLoaded', () => {
   initialIdeaFields = collectIdeaFields();
   ScatNav.init();
-  restoreResearchIdeaData(loadResearchIdeaData() || {});
+  const data = loadResearchIdeaData() || {};
+  restoreResearchIdeaData(data);
+  const stages = data.scat?.stages;
+  if (Array.isArray(stages) && (stages.some(stage => stage?.targetDateAnchor === 6) || stages[5]?.leadDays)) {
+    saveResearchIdeaData();
+  }
   renderDbList();
   bindAutoSave();
   bindCsvImport();
