@@ -1236,3 +1236,57 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
 .scat-basic-extra summary { color: var(--brand-accent-dark); font-weight: 700; cursor: pointer; }
 .scat-basic-extra .scat-note { margin-top: 6px; }
 .scat-basic-actions { margin-top: 12px; }
+
+/* 日程と相談を記録する順番 */
+.scat-workflow-nav { margin-top: 14px; }
+.scat-workflow-nav ol {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.scat-workflow-nav a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 8px;
+  height: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: #fff;
+  text-decoration: none;
+}
+.scat-workflow-nav a:hover { border-color: var(--primary); background: #fff8f3; }
+.scat-workflow-nav strong { font-size: .88rem; }
+.scat-workflow-nav small {
+  grid-column: 2;
+  font-size: .76rem;
+  color: var(--text-sub);
+  overflow-wrap: anywhere;
+}
+.scat-flow-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--primary);
+  font-size: .9em;
+  font-weight: 700;
+}
+.scat-workflow-step, #scat-consultation { scroll-margin-top: 12px; }
+.scat-workflow-step {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fffaf5;
+}
+#scat-stage-completion .scat-field { max-width: 240px; }
+#scat-completion-status { color: var(--danger); margin-bottom: 7px; }
+@media (max-width: 620px) {
+  .scat-workflow-nav ol { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .scat-workflow-nav a { grid-template-columns: auto minmax(0, 1fr); padding: 7px 9px; }
+}

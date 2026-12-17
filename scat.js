@@ -240,6 +240,7 @@ const ScatNav = (() => {
     const saved = saveResearchIdeaData();
     if (!saved) showStatus('このブラウザに保存できませんでした。入力内容はCSVで保存できます。', true);
     else if (message) showStatus(message);
+    return saved;
   }
 
   function syncTheme() {
@@ -514,7 +515,49 @@ const ScatNav = (() => {
     previous.hidden = viewedStage <= 1;
     next.hidden = viewedStage >= STAGES.length;
     if (!previous.hidden) previous.textContent = '← ' + stageTitle(viewedStage - 1);
-    if (!next.hidden) next.textContent = stageTitle(viewedStage + 1) + ' →';
+    if (!next.hidden) next.textContent = '次を見る：' + stageTitle(viewedStage + 1) + ' →';
+    el('scat-complete-stage').textContent = next.hidden ? '完了を記録して一覧へ' : '完了を記録して次へ';
+  }
+
+  function renderStageWorkflow() {
+    const record = state.stages[viewedStage - 1];
+    const consultations = state.consultations.filter(entry => entry.stage === viewedStage);
+    const latest = consultations.at(-1);
+    el('scat-flow-target').textContent = record.targetDate
+      ? (record.targetDateAnchor ? '仮の目標日 ' : '目標日 ') + record.targetDate
+      : '目標日未定';
+    el('scat-flow-consultation').textContent = consultations.length
+      ? '相談 ' + consultations.length + '件' + (latest.followUp ? ' ／ 次回 ' + latest.followUp : '')
+      : '相談記録なし';
+    el('scat-flow-actual').textContent = record.actualDate
+      ? '実績日 ' + record.actualDate + (record.progress === 'done' ? ' ／ 完了' : '')
+      : '実績日未入力';
+  }
+
+  function completeStage() {
+    const stage = viewedStage;
+    const form = getForm('stage');
+    const actual = field(form, 'actualDate');
+    const status = el('scat-completion-status');
+    if (!date(actual.value)) {
+      status.textContent = '完了を記録するには、実績日を入力してください。';
+      status.hidden = false;
+      actual.focus();
+      return;
+    }
+    if (!form.reportValidity()) return;
+
+    field(form, 'progress').value = 'done';
+    const next = knownStage(stage + 1);
+    if (next && state.currentStage === stage) {
+      state.currentStage = next;
+      field(getForm('setup'), 'currentStage').value = next;
+    }
+    if (!saveStage(form)) return;
+
+    if (next) showStage(next);
+    else showHome();
+    showStatus('「' + stageTitle(stage) + '」の完了を記録しました。');
   }
 
   function showStage(stage = viewedStage) {
@@ -557,6 +600,8 @@ const ScatNav = (() => {
 
     const stageForm = getForm('stage');
     setFields(stageForm, state.stages[viewedStage - 1]);
+    el('scat-completion-status').hidden = true;
+    renderStageWorkflow();
     stageForm.querySelector('.scat-plan').open = state.stages[viewedStage - 1].preparationDays !== '';
     renderPreparationPlan();
     renderTargetDateGuide();
@@ -610,7 +655,8 @@ const ScatNav = (() => {
     renderScheduleResult();
     renderStageList();
     el('scat-stage-status').textContent = stageStatusLabels(viewedStage).join(' ／ ');
-    persist(announce ? '進捗と日程を保存しました。' : '');
+    renderStageWorkflow();
+    return persist(announce ? '進捗と日程を保存しました。' : '');
   }
 
   function saveEthics(form, announce = false) {
@@ -743,6 +789,11 @@ const ScatNav = (() => {
 
     const stageForm = getForm('stage');
     stageForm.addEventListener('input', () => saveStage(stageForm));
+    field(stageForm, 'actualDate').addEventListener('input', () => {
+      el('scat-completion-status').hidden = true;
+      saveStage(stageForm);
+    });
+    el('scat-complete-stage').addEventListener('click', completeStage);
     stageForm.addEventListener('submit', event => {
       event.preventDefault();
       saveStage(stageForm, true);
@@ -779,6 +830,7 @@ const ScatNav = (() => {
       updateConsultationEditor();
       renderConsultations();
       renderOverview();
+      renderStageWorkflow();
       persist('相談記録を保存しました。');
     });
     el('scat-cancel-consultation').addEventListener('click', () => {

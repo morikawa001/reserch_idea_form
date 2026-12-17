@@ -119,10 +119,108 @@
       <p class="scat-notice" id="scat-stage-notice" hidden></p>
       <nav class="scat-stage-jumps" aria-label="このステップの入力欄">
         <a href="#scat-basic-info">研究の基本情報</a>
-        <a href="#scat-stage-form">進捗と日程</a>
         <a href="#scat-ethics-form" id="scat-ethics-jump" hidden>審査日程と実施手続き</a>
-        <a href="#scat-consultation">SCAT相談記録</a>
       </nav>
+
+      <nav class="scat-workflow-nav" aria-label="このステップの進め方">
+        <ol>
+          <li><a href="#scat-stage-form"><span class="scat-flow-number">1</span><strong>目標日を決める</strong><small id="scat-flow-target"></small></a></li>
+          <li><a href="#scat-consultation"><span class="scat-flow-number">2</span><strong>相談と次回確認を繰り返す</strong><small id="scat-flow-consultation"></small></a></li>
+          <li><a href="#scat-stage-completion"><span class="scat-flow-number">3</span><strong>実績日を記録する</strong><small id="scat-flow-actual"></small></a></li>
+        </ol>
+      </nav>
+
+      <form class="scat-stage-section scat-workflow-step" id="scat-stage-form">
+        <h3><span class="scat-flow-number">1</span> 目標日を決める</h3>
+        <p class="scat-note">このステップを終えたい日を入力します。未定なら空欄のまま進められます。</p>
+        <div class="scat-fields">
+          <label class="scat-field">進捗
+            <select name="progress">
+              <option value="">未入力</option>
+              <option value="todo">未着手</option>
+              <option value="doing">対応中</option>
+              <option value="waiting">確認待ち</option>
+              <option value="done">完了</option>
+            </select>
+          </label>
+          <label class="scat-field"><span id="scat-target-label">目標日（予定）</span><input type="date" name="targetDate" aria-describedby="scat-target-hint scat-target-source"><small class="scat-hint" id="scat-target-hint">このステップを終えたい日</small><small class="scat-target-source" id="scat-target-source" hidden></small></label>
+        </div>
+        <div id="scat-schedule-settings" class="scat-backplan" hidden>
+          <p class="scat-note" id="scat-schedule-summary"></p>
+          <p class="scat-note">手入力した目標日、実績日、完了済みステップの日程は保持します。</p>
+          <details id="scat-schedule-offsets">
+            <summary>逆算に使う準備日数を調整</summary>
+            <p class="scat-note">基準日から何日前を仮の目標日にするかを指定します。</p>
+            <div class="scat-fields" id="scat-schedule-fields"></div>
+          </details>
+          <p class="scat-schedule-result" id="scat-schedule-result" role="status"></p>
+        </div>
+        <details class="scat-plan">
+          <summary>目標日から準備開始日を逆算</summary>
+          <p class="scat-note">ご自身で設定した準備期間を目標日から引いて日程案を表示します。目標日や実績日への転記は行いません。</p>
+          <label class="scat-field">準備期間（日）
+            <input type="number" name="preparationDays" min="0" max="36500" step="1" inputmode="numeric">
+          </label>
+          <p id="scat-plan-result" aria-live="polite"></p>
+        </details>
+        <button type="submit" class="btn btn-secondary">目標日・進捗を保存</button>
+      </form>
+
+      <form class="scat-stage-section" id="scat-ethics-form" hidden>
+        <h3>審査日程と実施手続き</h3>
+        <p class="scat-note">審査予定日・提出期限・審査区分は研究推進班へ確認してください。日付を入力し、確認できた項目だけ「確認済み」にします。倫理審査の承認と院内での実施許可はそれぞれ記録します。</p>
+        <div class="scat-fields">
+          <label class="scat-field">審査予定日 <input type="date" name="meetingDate" aria-describedby="scat-review-plan-hint"><small class="scat-hint" id="scat-review-plan-hint">日付を入れると、ステップ1・2の仮の目標日が入ります。</small></label>
+          <label class="scat-field">審査予定日の確認
+            <select name="meetingStatus"><option value="">未確認</option><option value="confirmed">確認済み</option></select>
+          </label>
+          <label class="scat-field">提出期限 <input type="date" name="deadlineDate"></label>
+          <label class="scat-field">提出期限の確認
+            <select name="deadlineStatus"><option value="">未確認</option><option value="confirmed">確認済み</option></select>
+          </label>
+          <label class="scat-field">倫理審査承認
+            <select name="approval"><option value="">未確認</option><option value="pending">手続き中</option><option value="done">承認済み</option></select>
+          </label>
+          <label class="scat-field">倫理審査承認日 <input type="date" name="approvalDate"></label>
+          <label class="scat-field">院内実施許可
+            <select name="permission"><option value="">未確認</option><option value="pending">手続き中</option><option value="done">許可済み</option></select>
+          </label>
+          <label class="scat-field">院内実施許可日 <input type="date" name="permissionDate"></label>
+        </div>
+        <button type="submit" class="btn btn-secondary">審査・実施手続きを保存</button>
+      </form>
+
+
+      <section class="scat-stage-section scat-consultation" id="scat-consultation" aria-labelledby="scat-consultation-title">
+        <h3 id="scat-consultation-title"><span class="scat-flow-number">2</span> 相談と次回確認を繰り返す</h3>
+        <p class="scat-note" id="scat-consultation-advice"></p>
+        <p class="scat-note">相談するたびに、相談日・相談内容・次回確認日を1件ずつ記録します。次回の相談では、前の記録を見ながら新しい記録を追加できます。</p>
+        <form id="scat-consultation-form">
+          <div class="scat-fields">
+            <div>
+              <label class="scat-field">相談日（任意） <input type="date" name="date" aria-describedby="scat-consulted-hint"><small class="scat-hint" id="scat-consulted-hint">実際に相談した日</small></label>
+              <button type="button" class="btn btn-secondary" id="scat-confirm-suggested-date" hidden>この日を相談日にする</button>
+            </div>
+            <label class="scat-field">次回確認日（任意） <input type="date" name="followUp" aria-describedby="scat-followup-hint"><small class="scat-hint" id="scat-followup-hint">次の相談や確認を予定している日</small></label>
+          </div>
+          <label class="scat-field">相談内容（必須） <textarea name="content" placeholder="例：研究対象と評価項目について相談した" required></textarea></label>
+          <label class="scat-field">次にやること（任意） <textarea name="action" placeholder="例：評価項目の候補を3つに絞る"></textarea></label>
+          <div class="scat-actions">
+            <button type="submit" class="btn btn-primary" id="scat-save-consultation">相談記録を追加</button>
+            <button type="button" class="btn btn-secondary" id="scat-cancel-consultation" hidden>編集を取り消す</button>
+          </div>
+        </form>
+        <ol class="scat-consultations" id="scat-consultations" aria-label="この段階の相談履歴"></ol>
+        <p class="scat-note" id="scat-no-consultations">この段階の相談記録はまだありません。</p>
+      </section>
+
+      <section class="scat-stage-section scat-workflow-step" id="scat-stage-completion" aria-labelledby="scat-stage-completion-title">
+        <h3 id="scat-stage-completion-title"><span class="scat-flow-number">3</span> 終了したら実績日を記録する</h3>
+        <p class="scat-note">このステップが終わったら、実際に終えた日を入力して完了を記録します。</p>
+        <label class="scat-field">実績日（実際） <input type="date" name="actualDate" form="scat-stage-form" aria-describedby="scat-actual-hint"><small class="scat-hint" id="scat-actual-hint">このステップを実際に終えた日</small></label>
+        <p class="scat-note" id="scat-completion-status" role="status" hidden></p>
+        <button type="button" class="btn btn-primary" id="scat-complete-stage">完了を記録して次へ</button>
+      </section>
 
       <section class="scat-stage-section scat-basic-info" id="scat-basic-info" aria-labelledby="scat-basic-info-title">
         <h3 id="scat-basic-info-title" tabindex="-1">研究の基本情報</h3>
@@ -218,94 +316,9 @@
         <h3 id="scat-tool-links-title">関連ツール</h3>
         <div class="scat-actions" id="scat-tools-list"></div>
       </section>
-
-      <form class="scat-stage-section" id="scat-stage-form">
-        <h3>進捗と日程</h3>
-        <p class="scat-note">このステップの進み具合を選んでください。入力は随時保存されます。日付は分かるものだけ入力してください。</p>
-        <div class="scat-fields scat-fields-three">
-          <label class="scat-field">進捗
-            <select name="progress">
-              <option value="">未入力</option>
-              <option value="todo">未着手</option>
-              <option value="doing">対応中</option>
-              <option value="waiting">確認待ち</option>
-              <option value="done">完了</option>
-            </select>
-          </label>
-          <label class="scat-field"><span id="scat-target-label">目標日（予定）</span><input type="date" name="targetDate" aria-describedby="scat-target-hint scat-target-source"><small class="scat-hint" id="scat-target-hint">このステップを終えたい日</small><small class="scat-target-source" id="scat-target-source" hidden></small></label>
-          <label class="scat-field">実績日（実際） <input type="date" name="actualDate" aria-describedby="scat-actual-hint"><small class="scat-hint" id="scat-actual-hint">このステップを実際に終えた日</small></label>
-        </div>
-        <div id="scat-schedule-settings" class="scat-backplan" hidden>
-          <p class="scat-note" id="scat-schedule-summary"></p>
-          <p class="scat-note">手入力した目標日、実績日、完了済みステップの日程は保持します。</p>
-          <details id="scat-schedule-offsets">
-            <summary>逆算に使う準備日数を調整</summary>
-            <p class="scat-note">基準日から何日前を仮の目標日にするかを指定します。</p>
-            <div class="scat-fields" id="scat-schedule-fields"></div>
-          </details>
-          <p class="scat-schedule-result" id="scat-schedule-result" role="status"></p>
-        </div>
-        <details class="scat-plan">
-          <summary>目標日から準備開始日を逆算</summary>
-          <p class="scat-note">ご自身で設定した準備期間を目標日から引いて日程案を表示します。目標日や実績日への転記は行いません。</p>
-          <label class="scat-field">準備期間（日）
-            <input type="number" name="preparationDays" min="0" max="36500" step="1" inputmode="numeric">
-          </label>
-          <p id="scat-plan-result" aria-live="polite"></p>
-        </details>
-        <button type="submit" class="btn btn-secondary">進捗と日程を保存</button>
-      </form>
-
-      <form class="scat-stage-section" id="scat-ethics-form" hidden>
-        <h3>審査日程と実施手続き</h3>
-        <p class="scat-note">審査予定日・提出期限・審査区分は研究推進班へ確認してください。日付を入力し、確認できた項目だけ「確認済み」にします。倫理審査の承認と院内での実施許可はそれぞれ記録します。</p>
-        <div class="scat-fields">
-          <label class="scat-field">審査予定日 <input type="date" name="meetingDate" aria-describedby="scat-review-plan-hint"><small class="scat-hint" id="scat-review-plan-hint">日付を入れると、ステップ1・2の仮の目標日が入ります。</small></label>
-          <label class="scat-field">審査予定日の確認
-            <select name="meetingStatus"><option value="">未確認</option><option value="confirmed">確認済み</option></select>
-          </label>
-          <label class="scat-field">提出期限 <input type="date" name="deadlineDate"></label>
-          <label class="scat-field">提出期限の確認
-            <select name="deadlineStatus"><option value="">未確認</option><option value="confirmed">確認済み</option></select>
-          </label>
-          <label class="scat-field">倫理審査承認
-            <select name="approval"><option value="">未確認</option><option value="pending">手続き中</option><option value="done">承認済み</option></select>
-          </label>
-          <label class="scat-field">倫理審査承認日 <input type="date" name="approvalDate"></label>
-          <label class="scat-field">院内実施許可
-            <select name="permission"><option value="">未確認</option><option value="pending">手続き中</option><option value="done">許可済み</option></select>
-          </label>
-          <label class="scat-field">院内実施許可日 <input type="date" name="permissionDate"></label>
-        </div>
-        <button type="submit" class="btn btn-secondary">審査・実施手続きを保存</button>
-      </form>
-
-
-      <section class="scat-stage-section scat-consultation" id="scat-consultation" aria-labelledby="scat-consultation-title">
-        <h3 id="scat-consultation-title">SCAT相談／相談日</h3>
-        <p class="scat-note" id="scat-consultation-advice"></p>
-        <p class="scat-note">相談したことを簡単にまとめ、「相談記録を追加」を押してください。相談のたびに記録を追加できます。</p>
-        <form id="scat-consultation-form">
-          <div class="scat-fields">
-            <div>
-              <label class="scat-field">相談日（任意） <input type="date" name="date" aria-describedby="scat-consulted-hint"><small class="scat-hint" id="scat-consulted-hint">実際に相談した日</small></label>
-              <button type="button" class="btn btn-secondary" id="scat-confirm-suggested-date" hidden>この日を相談日にする</button>
-            </div>
-            <label class="scat-field">次回確認日（任意） <input type="date" name="followUp" aria-describedby="scat-followup-hint"><small class="scat-hint" id="scat-followup-hint">次の相談や確認を予定している日</small></label>
-          </div>
-          <label class="scat-field">相談内容（必須） <textarea name="content" placeholder="例：研究対象と評価項目について相談した" required></textarea></label>
-          <label class="scat-field">次にやること（任意） <textarea name="action" placeholder="例：評価項目の候補を3つに絞る"></textarea></label>
-          <div class="scat-actions">
-            <button type="submit" class="btn btn-primary" id="scat-save-consultation">相談記録を追加</button>
-            <button type="button" class="btn btn-secondary" id="scat-cancel-consultation" hidden>編集を取り消す</button>
-          </div>
-        </form>
-        <ol class="scat-consultations" id="scat-consultations" aria-label="この段階の相談履歴"></ol>
-        <p class="scat-note" id="scat-no-consultations">この段階の相談記録はまだありません。</p>
-      </section>
       <nav class="scat-stage-neighbors" aria-label="前後の研究ステップ">
         <button type="button" class="btn btn-secondary" id="scat-prev-stage">前のステップ</button>
-        <button type="button" class="btn btn-primary" id="scat-next-stage">次のステップ</button>
+        <button type="button" class="btn btn-primary" id="scat-next-stage">次のステップを見る</button>
       </nav>
     </section>
   </div>
